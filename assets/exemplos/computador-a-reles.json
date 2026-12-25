@@ -1,0 +1,21 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "computador-reles",
+  "descricao": "Computador completo só com relés: 16 palavras de 8 bits, registradores no estilo do reg3.4, ULA, unidade de controle, motor como relógio e display. Calcula a sequência de Fibonacci. Instruções: NOP LDA LDI STA OUT JMP JZ HLT ADD SUB AND OR XOR NOT SHL SHR (veja docs/computador-a-reles.md).",
+  "parametros": {
+    "enderecos": 4,
+    "programa": [
+      "inicio: LDA b",
+      "OUT",
+      "STA t",
+      "ADD a",
+      "STA b",
+      "LDA t",
+      "STA a",
+      "JMP inicio",
+      "a: 0",
+      "b: 1",
+      "t: 0"
+    ]
+  }
+}

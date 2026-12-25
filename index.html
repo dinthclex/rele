@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8">
+    <title>Grade de Pontos</title>
+    <!-- Instantâneo dos nomes já existentes no escopo global ANTES de
+         qualquer script nosso carregar (só o que o próprio navegador já
+         define) — usado por function-profile.js ("Perfil de funções:
+         listar todas") para achar, por diferença, só as funções DESTE
+         projeto. Precisa rodar antes de QUALQUER outro <script> da página,
+         por isso é o primeiro de todos. -->
+    <script>window.__appBaselineGlobalKeys = Object.keys(window);</script>
+    <link rel="stylesheet" href="css/style.css">
+  </head>
+  <body>
+    <canvas id="grid"></canvas>
+    <div id="info">Arraste com o mouse para mover · Roda para dar zoom</div>
+
+    <!--
+      PASTAS (v0.191 — a ORDEM dos <script> continua sendo a de sempre):
+        css/               estilo
+        js/nucleo/         motor, ferramentas, barra lateral, sessão, configurações, main
+        js/componentes/    editor de componentes e os componentes de fábrica
+        js/barramento/     barramento (portado do projeto "Barramento" v9)
+        js/visualizacao/   modos Placa/3D/Blocos, minimapa, apresentação
+        js/ferramentas/    depurador, benchmark, perfil de funções, changelog
+        lib/               three.iife.js — só é carregado ao abrir o 3D/Placa
+        assets/exemplos/   projetos de exemplo
+    -->
+
+    <!-- núcleo -->
+    <script src="js/nucleo/engine.js"></script>
+    <script src="js/nucleo/auto-desempenho.js"></script>
+    <script src="js/nucleo/hud.js"></script>
+    <script src="js/nucleo/notifications.js"></script>
+    <script src="js/nucleo/dialog.js"></script>
+    <script src="js/nucleo/js-expr-parser.js"></script>
+    <script src="js/nucleo/tools.js"></script>
+    <script src="js/nucleo/motor-simulacao.js"></script>
+    <script src="js/nucleo/desenho-2d.js"></script>
+    <script src="js/nucleo/roteador.js"></script>
+    <script src="js/nucleo/interacao.js"></script>
+    <script src="js/componentes/composite-component.js"></script>
+    <script src="js/nucleo/ui-buttons.js"></script>
+    <script src="js/barramento/barramento.js"></script>
+    <script src="js/nucleo/toolbar.js"></script>
+
+    <!-- componentes -->
+    <script src="js/componentes/component-editor.js"></script>
+    <script src="js/componentes/components-data.js"></script>
+    <script src="js/componentes/component-toolbar-rele.js"></script>
+    <script src="js/componentes/component-toolbar-releR.js"></script>
+    <script src="js/componentes/component-toolbar-fonte.js"></script>
+    <script src="js/componentes/component-toolbar-chave.js"></script>
+    <script src="js/componentes/component-toolbar-anime.js"></script>
+    <script src="js/componentes/component-toolbar-sw.js"></script>
+    <script src="js/componentes/component-toolbar-gnd.js"></script>
+    <script src="js/componentes/component-toolbar-vcc.js"></script>
+    <script src="js/componentes/component-toolbar-lamp.js"></script>
+    <script src="js/componentes/component-toolbar-led.js"></script>
+    <script src="js/componentes/component-toolbar-term.js"></script>
+    <script src="js/componentes/component-toolbar-texto.js"></script>
+    <script src="js/componentes/component-toolbar-seta.js"></script>
+    <script src="js/componentes/component-toolbar-linha.js"></script>
+    <script src="js/componentes/component-toolbar-retan.js"></script>
+    <script src="js/componentes/component-toolbar-elips.js"></script>
+    <script src="js/componentes/component-toolbar-rstor.js"></script>
+    <script src="js/componentes/component-toolbar-diodo.js"></script>
+    <script src="js/componentes/component-toolbar-and.js"></script>
+    <script src="js/componentes/component-toolbar-or.js"></script>
+    <script src="js/componentes/component-toolbar-not.js"></script>
+    <script src="js/componentes/component-toolbar-reli.js"></script>
+    <script src="js/componentes/component-toolbar-rel2.js"></script>
+    <script src="js/componentes/component-toolbar-rel3.js"></script>
+    <script src="js/componentes/instrumentos.js"></script>
+    <script src="js/componentes/eletricos.js"></script>
+
+    <!-- sessão, histórico e apoio -->
+    <script src="js/nucleo/session.js"></script>
+    <script src="js/nucleo/history.js"></script>
+    <script src="js/ferramentas/changelog.js"></script>
+    <script src="js/ferramentas/menu-ajuda.js"></script>
+    <script src="js/ferramentas/simulation-info.js"></script>
+    <script src="js/visualizacao/presenter.js"></script>
+
+    <!-- Módulos "grandes" isolados (falha de um não prejudica o resto) — cada
+         um só é usado sob demanda, e guardado por "typeof X === 'function'"
+         em quem os chama. -->
+    <script src="js/nucleo/ui-prefs.js"></script>
+    <script src="js/ferramentas/benchmark.js"></script>
+    <script src="js/visualizacao/minimap.js"></script>
+    <script src="js/ferramentas/circuit-debugger.js"></script>
+    <script src="js/visualizacao/slide-builder.js"></script>
+    <script src="js/visualizacao/view-modes.js"></script>
+    <script src="js/visualizacao/cena-3d.js"></script>
+    <script src="js/visualizacao/gancho-3d.js"></script>
+    <script src="js/visualizacao/view3d-three.js"></script>
+    <script src="js/ferramentas/testes-circuito.js"></script>
+    <script src="js/ferramentas/planta.js"></script>
+    <script src="js/ferramentas/computador-reles.js"></script>
+    <script src="js/ferramentas/exemplos-gerados.js"></script>
+    <script src="js/ferramentas/function-profile.js"></script>
+    <script src="js/nucleo/settings.js"></script>
+    <script src="js/nucleo/main.js"></script>
+    <script src="js/nucleo/soltar-arquivo.js"></script>
+  </body>
+</html>

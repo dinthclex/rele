@@ -1,0 +1,9 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "computador-reles",
+  "descricao": "Teste de carga: 128 palavras de 11 bits, 3787 relés e cerca de 50 mil objetos, todos funcionando. O programa conta de 1 em 1.",
+  "parametros": {
+    "enderecos": 7,
+    "programa": ["laco: ADD um", "OUT", "JMP laco", "um: 1"]
+  }
+}

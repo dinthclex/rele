@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "ula-reles",
+  "descricao": "ULA de 8 bits só com relés, com nomes nas partes. Clique nas chaves hexadecimais para pôr os números A e B e escolha a operação em op2 op1 op0: 000 soma, 001 subtrai, 010 E, 011 OU, 100 XOR, 101 NÃO A, 110 desloca para a esquerda, 111 desloca para a direita.",
+  "parametros": { "bits": 8 }
+}

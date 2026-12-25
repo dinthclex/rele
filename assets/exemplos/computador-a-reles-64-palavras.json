@@ -1,0 +1,28 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "computador-reles",
+  "descricao": "O mesmo computador com 64 palavras de 10 bits (1953 relés). O programa multiplica 7 × 6 somando: mostra 7, 14, 21, 28, 35 e 42 (em hexadecimal: 007 00E 015 01C 023 02A) e para.",
+  "parametros": {
+    "enderecos": 6,
+    "programa": [
+      "LDI 0",
+      "STA soma",
+      "LDI 6",
+      "STA vezes",
+      "laco: LDA soma",
+      "ADD numero",
+      "STA soma",
+      "OUT",
+      "LDA vezes",
+      "SUB um",
+      "STA vezes",
+      "JZ fim",
+      "JMP laco",
+      "fim: HLT",
+      "numero: 7",
+      "um: 1",
+      "soma: 0",
+      "vezes: 0"
+    ]
+  }
+}

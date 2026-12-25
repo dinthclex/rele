@@ -1,0 +1,167 @@
+{
+  "version": 2,
+  "savedAt": "2026-08-01T14:00:00.000Z",
+  "camera": { "x": 0, "y": 0, "scale": 0.5 },
+  "components": [
+    {
+      "id": "component-1785399999999-vcc",
+      "name": "Vcc",
+      "width": 40, "height": 40, "kind": "vcc", "workingVoltage": 12,
+      "boxes": [],
+      "lines": [
+        { "id": "stem", "x1": 0, "y1": 20, "x2": 0, "y2": 0 },
+        { "id": "bar", "x1": -12, "y1": 0, "x2": 12, "y2": 0 }
+      ],
+      "terminals": [{ "id": "t1", "x": 0, "y": 20, "role": "vcc" }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-vcc.js"
+    },
+    {
+      "id": "component-1785399999999-gnd",
+      "name": "GND",
+      "width": 40, "height": 40, "kind": "gnd",
+      "boxes": [],
+      "lines": [
+        { "id": "stem", "x1": 0, "y1": -20, "x2": 0, "y2": 0 },
+        { "id": "bar1", "x1": -12, "y1": 0, "x2": 12, "y2": 0 },
+        { "id": "bar2", "x1": -7, "y1": 6, "x2": 7, "y2": 6 },
+        { "id": "bar3", "x1": -3, "y1": 12, "x2": 3, "y2": 12 }
+      ],
+      "terminals": [{ "id": "t1", "x": 0, "y": -20, "role": "gnd" }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-gnd.js"
+    },
+    {
+      "id": "component-chave-default",
+      "name": "Chave liga/desliga",
+      "width": 70, "height": 40, "kind": "switch",
+      "logicRules": [
+        { "when": [{ "state": "on", "op": "==", "value": true }], "connect": [["t1", "t2"]] },
+        { "when": [], "connect": [] }
+      ],
+      "boxes": [{ "x": -35, "y": -20, "width": 70, "height": 40 }],
+      "terminals": [
+        { "id": "t1", "x": -35, "y": 0, "role": "a" },
+        { "id": "t2", "x": 35, "y": 0, "role": "b" }
+      ],
+      "contacts": [], "sources": [],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\nctx.strokeStyle = '#fff5e0';\nctx.lineWidth = 1.5;\nctx.strokeRect(-35, -20, 70, 40);\nctx.strokeStyle = on ? '#8bc34a' : '#e05252';\nctx.lineWidth = 2.5;\nctx.beginPath();\nctx.moveTo(-25, 0);\nif (on) { ctx.lineTo(25, 0); } else { ctx.lineTo(18, -16); }\nctx.stroke();\nctx.fillStyle = on ? '#8bc34a' : '#e05252';\nctx.font = '10px sans-serif';\nctx.textAlign = 'center';\nctx.textBaseline = 'top';\nctx.fillText(on ? 'LIGADA' : 'DESLIGADA', 0, 6);\n[[-35, 0], [35, 0]].forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n",
+      "__sourceFile": "component-toolbar-chave.js"
+    },
+    {
+      "id": "component-1785400000000-term",
+      "name": "Terminal",
+      "width": 20, "height": 20,
+      "boxes": [], "lines": [],
+      "terminals": [{ "id": "t1", "x": 0, "y": 0 }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-term.js"
+    },
+    {
+      "id": "component-1785299999997-lamp",
+      "name": "Lâmpada",
+      "width": 50, "height": 90, "kind": "lamp", "workingVoltage": 12,
+      "resistors": [{ "a": "a", "b": "b", "ohms": 60 }],
+      "boxes": [], "lines": [], "ellipses": [], "texts": [], "nodes": [], "contacts": [], "sources": [], "timers": [],
+      "terminals": [
+        { "id": "t1", "x": -6, "y": 32, "role": "a" },
+        { "id": "t2", "x": 6, "y": 32, "role": "b" }
+      ],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\nctx.strokeStyle = '#999';\nctx.fillStyle = '#555';\nctx.lineWidth = 1.2;\nctx.fillRect(-9, 14, 18, 16);\nctx.strokeRect(-9, 14, 18, 16);\nfor (var i = 0; i < 4; i++) {\n  var yy = 16 + i * 4;\n  ctx.beginPath();\n  ctx.moveTo(-9, yy);\n  ctx.lineTo(9, yy - 2);\n  ctx.stroke();\n}\nif (on) {\n  var pulse = 1 + 0.08 * Math.sin(Date.now() / 260);\n  var glowR = 30 * pulse;\n  var glow = ctx.createRadialGradient(0, -18, 2, 0, -18, glowR);\n  glow.addColorStop(0, 'rgba(255, 230, 130, 0.85)');\n  glow.addColorStop(1, 'rgba(255, 230, 130, 0)');\n  ctx.fillStyle = glow;\n  ctx.beginPath();\n  ctx.arc(0, -18, glowR, 0, Math.PI * 2);\n  ctx.fill();\n}\nctx.beginPath();\nctx.arc(0, -18, 20, 0, Math.PI * 2);\nctx.fillStyle = on ? 'rgba(255, 245, 200, 0.14)' : 'rgba(255, 255, 255, 0.04)';\nctx.fill();\nctx.strokeStyle = '#bbb';\nctx.lineWidth = 1.5;\nctx.stroke();\nctx.strokeStyle = on ? '#ffec8b' : '#888';\nctx.lineWidth = on ? 2 : 1.2;\nctx.beginPath();\nctx.moveTo(-7, -6);\nctx.lineTo(-7, -18);\nctx.lineTo(-2, -26);\nctx.lineTo(2, -12);\nctx.lineTo(7, -26);\nctx.lineTo(7, -6);\nctx.stroke();\n[[-6, 32], [6, 32]].forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n",
+      "__sourceFile": "component-toolbar-lamp.js"
+    },
+    {
+      "id": "component-1785700000010-rel2",
+      "name": "Relé2 (ícone)",
+      "width": 100, "height": 124,
+      "kind": "relay",
+      "workingVoltage": 12,
+      "activationMs": 120,
+      "resistors": [{ "a": "coilA", "b": "coilB", "ohms": 350 }],
+      "boxes": [], "lines": [], "ellipses": [], "texts": [], "nodes": [], "contacts": [], "sources": [], "timers": [],
+      "terminals": [
+        { "id": "t1", "x": -35, "y": -45, "role": "nf" },
+        { "id": "t2", "x": 35, "y": -45, "role": "na" },
+        { "id": "t3", "x": -18, "y": 45, "role": "coilA" },
+        { "id": "t4", "x": 0, "y": 52, "role": "common" },
+        { "id": "t5", "x": 18, "y": 45, "role": "coilB" }
+      ],
+      "drawScript": "var nf = { x: -35, y: -45 };\nvar na = { x: 35, y: -45 };\nvar coilA = { x: -18, y: 45 };\nvar coilB = { x: 18, y: 45 };\nvar common = { x: 0, y: 52 };\nvar baseY = 38;\nvar humpCount = 3;\nvar humpWidth = (coilB.x - coilA.x) / humpCount;\nvar humpRadius = humpWidth / 2;\nctx.strokeStyle = '#9c7a3c';\nctx.lineWidth = 2;\nctx.beginPath();\nctx.moveTo(coilA.x, coilA.y);\nctx.lineTo(coilA.x, baseY);\nfor (var i = 0; i < humpCount; i++) {\n  var centerX = coilA.x + humpWidth * (i + 0.5);\n  ctx.ellipse(centerX, baseY, humpRadius, humpRadius * 1.3, 0, Math.PI, Math.PI * 2, false);\n}\nctx.lineTo(coilB.x, coilB.y);\nctx.stroke();\nvar contactRadius = 5;\nvar overshoot = 10;\nvar progress = (opts.state && opts.state.armProgress) || 0;\nvar refX = (nf.x + contactRadius) + ((na.x - contactRadius) - (nf.x + contactRadius)) * progress;\nvar refY = nf.y;\nvar dx = refX - common.x;\nvar dy = refY - common.y;\nvar dist = Math.sqrt(dx * dx + dy * dy) || 1;\nvar tipX = refX + (dx / dist) * overshoot;\nvar tipY = refY + (dy / dist) * overshoot;\nctx.strokeStyle = '#e53935';\nctx.lineWidth = 3;\nctx.lineCap = 'round';\nctx.beginPath();\nctx.moveTo(common.x, common.y);\nctx.lineTo(tipX, tipY);\nctx.stroke();\nvar pins = [\n  { p: nf, color: '#4caf50' },\n  { p: na, color: '#4caf50' },\n  { p: coilA, color: '#4fc3f7' },\n  { p: coilB, color: '#4fc3f7' },\n  { p: common, color: '#4caf50' }\n];\npins.forEach(function (item) {\n  ctx.beginPath();\n  ctx.arc(item.p.x, item.p.y, 4, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = item.color;\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n",
+      "__sourceFile": "component-toolbar-rel2.js"
+    },
+    {
+      "id": "component-1785500000000-texto",
+      "name": "Texto",
+      "width": 80, "height": 24, "kind": "text-label",
+      "boxes": [], "lines": [],
+      "texts": [{ "id": "t1", "x": 0, "y": 0, "text": "Texto", "fontSize": 16, "color": "#ffffff", "align": "center" }],
+      "terminals": [], "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-texto.js"
+    }
+  ],
+  "placed": [
+    { "componentId": "component-1785399999999-vcc", "x": 200, "y": 40, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785399999999-gnd", "x": 1900, "y": 900, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-chave-default", "x": 380, "y": 40, "instanceLabel": "CLK (chave de teste - PULSAR, segurar uns 500-800ms e desligar)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785400000000-term", "x": 520, "y": 40, "instanceLabel": "CLK (entrada da caixa)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 800, "y": 40, "instanceLabel": "X (memoria principal - LIGADO)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 800, "y": 300, "instanceLabel": "X2 (polo-sombra de X - ve CLK)", "rotationSteps": 0, "autoNumber": 2, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 800, "y": 560, "instanceLabel": "Y (memoria principal - DESLIGADO)", "rotationSteps": 0, "autoNumber": 3, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 800, "y": 820, "instanceLabel": "Y2 (polo-sombra de Y - ve CLK)", "rotationSteps": 0, "autoNumber": 4, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 1200, "y": 40, "instanceLabel": "TX (gatilho de X: liga quando CLK & X2.nf)", "rotationSteps": 0, "autoNumber": 5, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 1200, "y": 300, "instanceLabel": "TX2 (polo-sombra de TX - corta o self-seal de Y)", "rotationSteps": 0, "autoNumber": 6, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 1200, "y": 560, "instanceLabel": "TY (gatilho de Y: liga quando CLK & Y2.nf)", "rotationSteps": 0, "autoNumber": 7, "textOverride": null },
+    { "componentId": "component-1785700000010-rel2", "x": 1200, "y": 820, "instanceLabel": "TY2 (polo-sombra de TY - corta o self-seal de X)", "rotationSteps": 0, "autoNumber": 8, "textOverride": null },
+    { "componentId": "component-1785400000000-term", "x": 1600, "y": 170, "instanceLabel": "SAÍDA (saída da caixa = X.na)", "rotationSteps": 0, "autoNumber": 2, "textOverride": null },
+    { "componentId": "component-1785299999997-lamp", "x": 1600, "y": 400, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": -110, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "biestavel-so-reles.json - equivalente ao 'Rele Biestavel', so com Rele2 (icone) - SEM porta logica nenhuma", "fontSize": 18, "color": "#e8a33d", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 520, "y": -20, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "CLK", "fontSize": 14, "color": "#8bc34a", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1600, "y": 120, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "SAÍDA", "fontSize": 14, "color": "#8bc34a", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": -75, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "Ideia: cada 'relé lógico' vira 2 instâncias do MESMO Relé2 com a bobina ligada em paralelo (polo extra/'sombra') - já que o Relé2 só tem 1 polo (comum/NF/NA), 2 instâncias iguais dão 2 polos independentes pro mesmo estado, sem precisar de porta lógica nenhuma.", "fontSize": 12, "color": "#cccccc", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": -50, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "X/Y travam sozinhos no Vcc (via a própria NA realimentando a própria bobina). O corte de quem estava travado usa o polo-sombra do GATILHO do outro lado (TX2/TY2), não o contato do outro relé principal direto - mesma lógica do arquivo com portas, só que cada 'porta' virou um par de relés.", "fontSize": 12, "color": "#cccccc", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": 970, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "IMPORTANTE (experimental): sem detector de borda separado, segurar o CLK ligado por muito tempo faz o par trocar de novo sozinho assim que o lado novo travar. Pulse (ligue e desligue) - dê tempo suficiente (bem mais que 120ms, ideal uns 500-800ms) para toda a cadeia de reles se acomodar antes de desligar.", "fontSize": 12, "color": "#ffb74d", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": 1000, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "Não verificado no simulador de verdade (sandbox indisponível nesta sessão) - é a versão mais arriscada das duas (a com portas lógicas tem a lógica de corte mais limpa/instantânea); teste com calma, de preferência em câmera lenta (controle de Velocidade do HUD).", "fontSize": 12, "color": "#ffb74d", "align": "center" } }
+  ],
+  "nodes": [],
+  "wires": [
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 2, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 2, "terminalId": "t2" }, "to": { "index": 3, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 4, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 6, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 8, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 10, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 3, "terminalId": "t1" }, "to": { "index": 5, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 3, "terminalId": "t1" }, "to": { "index": 7, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 5, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 6, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 7, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 8, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 9, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 10, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 11, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t3" }, "to": { "index": 5, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 6, "terminalId": "t3" }, "to": { "index": 7, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 8, "terminalId": "t3" }, "to": { "index": 9, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 10, "terminalId": "t3" }, "to": { "index": 11, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 8, "terminalId": "t2" }, "to": { "index": 4, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t2" }, "to": { "index": 11, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 11, "terminalId": "t1" }, "to": { "index": 4, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 10, "terminalId": "t2" }, "to": { "index": 6, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 6, "terminalId": "t2" }, "to": { "index": 9, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 9, "terminalId": "t1" }, "to": { "index": 6, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 5, "terminalId": "t1" }, "to": { "index": 8, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 7, "terminalId": "t1" }, "to": { "index": 10, "terminalId": "t3" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t2" }, "to": { "index": 12, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 12, "terminalId": "t1" }, "to": { "index": 13, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 13, "terminalId": "t2" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] }
+  ],
+  "selection": []
+}

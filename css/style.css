@@ -1,0 +1,4667 @@
+/**
+ * ===========================================================================
+ * REGISTRO DE Z-INDEX (pedido do usuário: "defina um z-index específico em
+ * que todos os botões são colocados. Assim, se outro botão for inserido em
+ * uma mesma posição relativa, saberá que ficariam sobrepostos").
+ *
+ * Tabela de TODOS os z-index explícitos usados neste arquivo, em ordem
+ * CRESCENTE — ao adicionar qualquer elemento novo com "position: fixed"
+ * (ou "absolute" dentro de um contexto que compete com estes), consulte
+ * esta lista ANTES de escolher um valor: se o número escolhido já aparecer
+ * aqui associado a OUTRA coisa, os dois vão brigar por quem fica visível
+ * por cima (o maior vence, sempre — mesmo que o menor apareça depois no
+ * DOM). Ao adicionar uma entrada nova, mantenha a tabela em ordem e
+ * atualize o changelog (changelog.js) citando o valor escolhido.
+ *
+ *     5     .fp-resize-handle           (alça de redimensionar — makeFloatingPanel, dialog.js)
+ *     6     .fp-move-handle             (alça de mover — makeFloatingPanel, dialog.js)
+ *    90     #minimap-panel              (posição INICIAL do minimapa — some acima com o resto do grupo HUD/perf/menu3D assim que arrastado, ver "_bringFloatingPanelToFront", hud.js)
+ *  1000     .tool-btn-ghost             (botão da barra sendo arrastado)
+ *  1400     .vm-overlay                 (fundo cheio dos modos Placa/3D/Blocos)
+ *  1500     .hud-perfdebug-panel (base) / .vm-mode-bar (barra de troca de modo)
+ *  2000     .panel-icon-bar / .cse-overlay / .pp-overlay (fundo cheio da apresentação)
+ *  2001     .vm-overlay-header / .cse-toolbar-host (ACIMA do .panel-icon-bar de propósito — ver comentário local)
+ *  2002     .cse-header
+ *  2010     .slide-player-header / .slide-player-caption-box / .pp-header / .pp-caption-box
+ *  2020     .pp-cursor                  (cursor animado da apresentação — sempre por cima de tudo dela)
+ *  2600     #hud                        (base do HUD principal — ver comentário local)
+ *  2600-2650 (~"faixa HUD") painel de depuração / minimapa / "Menu 3D..." / avisos do Inspecionar — grupo que
+ *            some pra frente uns dos outros dinamicamente (ver "_bringFloatingPanelToFront"/
+ *            "_floatingPanelZCounter", hud.js — sobe para 2700+ a partir do primeiro clique/arrasto de
+ *            qualquer um deles, então nenhum destes valores fixos importa mais depois disso)
+ *  2700-2900 (dinâmico) qualquer painel do grupo acima, DEPOIS de clicado/arrastado pela 1ª vez
+ *  2950     #component-editor-overlay / #notification-history (editor de componentes e histórico de
+ *            eventos — acima do HUD e da barra de modos, que antes cobriam os botões deles)
+ *  3000     .settings-dialog-overlay    (Configurações)
+ *  3100     .ajuda-menu / .otf-card     (menu "?" e cartão do otimizador)
+ *  3150     .ctx-menu-overlay           (menu de botão direito — vale em qualquer modo e janela)
+ *  3200     .choice-dialog-overlay      (perguntas e formulários: sempre por cima da janela que os abriu)
+ *  3300     #toast-container / .fp-drag-preview (avisos; contorno de arrasto das janelas)
+ *  3500     .soltar-arquivo             (alvo de arrastar e soltar arquivo)
+ * ===========================================================================
+ */
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #1e1e1e;
+  height: 100%;
+  width: 100%;
+  /* Altura DE VERDADE do "#app-header" (30px de padrão, sem nenhum
+     barramento aberto) — repassada em tempo real por "syncAppHeaderHeight"
+     (bus-editor.js) sempre que o cabeçalho ganha uma segunda linha de
+     controles. Quem precisa nascer/ficar sempre ABAIXO do cabeçalho (ver
+     "#toolbar", mais abaixo) lê daqui, em vez de um valor fixo — que só
+     valia enquanto o cabeçalho tinha uma linha só. */
+  --app-header-h: 30px;
+}
+
+canvas {
+  display: block;
+  cursor: grab; /* estado inicial, antes do JS assumir o controle do cursor (ver engine.js: _updateCursor) */
+}
+
+/* Canvas principal da grade — position:fixed (padrão já usado por
+   .pp-canvas/.cse-canvas, mais abaixo). Não muda nada visualmente sozinho:
+   a grade já preenchia a tela inteira do mesmo jeito, sendo o único
+   conteúdo visível do body. */
+#grid {
+  position: fixed;
+  top: 0;
+  left: 0;
+}
+
+/* Painel flutuante redimensionável/reposicionável, estilo Blender (ver
+   makeFloatingPanel, dialog.js) — aplicado à janela de Configurações, à
+   janela "Componentes" e ao Editor de componentes. */
+
+.fp-container {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Contorno preto simples (referência 1 do usuário) — por CIMA da borda
+   sutil já usada de fábrica em cada painel (rgba branco), sem substituí-la. */
+.fp-outline {
+  outline: 1px solid #000;
+  outline-offset: -1px;
+}
+
+/* Alças de redimensionar (referência 1 do usuário): linhas diagonais bem no
+   CANTO do painel, sobrepondo o conteúdo (não pra fora do retângulo, como
+   era antes com a borda em L) — um recorte triangular (clip-path) exatamente
+   no cantinho, preenchido por listras diagonais repetidas (repeating-
+   linear-gradient), na mesma direção do cursor "nesw-resize" (arrasto
+   nordeste-sudoeste). */
+.fp-resize-handle {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  z-index: 5;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(0, 0, 0, 0.75) 0,
+    rgba(0, 0, 0, 0.75) 1.5px,
+    transparent 1.5px,
+    transparent 5px
+  );
+}
+
+.fp-resize-tr {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+  clip-path: polygon(100% 0%, 100% 100%, 0% 0%);
+}
+
+.fp-resize-bl {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+  clip-path: polygon(0% 100%, 100% 100%, 0% 0%);
+}
+
+/* Alça de reposicionar (referência 2 do usuário): NÃO é um pixel colorido
+   sólido — é um pontilhado gradeado (grade de pequenos pontos, como uma
+   "pegador" de gaveta), sempre visível no canto superior esquerdo do
+   painel, clicável/arrastável pra mover o painel inteiro. Os pontos usam
+   radial-gradient repetido (3x3 pontos num quadrado de 12x12px) em cinza
+   claro, ficando branco no hover como indicação de que é arrastável. */
+.fp-move-handle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  cursor: move;
+  z-index: 6;
+  background-image: radial-gradient(circle, #999 1.1px, transparent 1.3px);
+  background-size: 4px 4px;
+  background-position: 0 0;
+  background-repeat: repeat;
+  border-radius: 2px;
+}
+
+.fp-move-handle:hover {
+  background-image: radial-gradient(circle, #fff 1.1px, transparent 1.3px);
+}
+
+/* Título "Configurações" como alça de arrastar (pedido do usuário — ver
+   openSettingsDialog, settings.js, que remove o ".fp-move-handle" padrão só
+   nesta janela e liga o mesmo gesto aqui em cima via
+   attachFloatingPanelMoveHandler, dialog.js). Cursor "move" já deixa claro
+   que esta área específica arrasta a janela inteira, diferente do resto do
+   painel. */
+.settings-title-drag-handle {
+  cursor: move;
+  user-select: none;
+}
+
+/* Barra de rolagem personalizada (referência do usuário) — fina, cantos
+   arredondados, trilho quase invisível (some no fundo escuro do painel) e
+   cabo cinza que clareia no hover/arrasto. Aplicada GLOBALMENTE (seletor
+   universal), não só onde makeFloatingPanel (dialog.js) marca "fp-scroll" —
+   do contrário, qualquer área que role por conta própria fora do mecanismo
+   dos painéis flutuantes (ex.: as caixas de texto "Escrito à mão"/"JSON"/
+   "Regras" que aparecem ao apertar "Script"/"Lógica" no editor de
+   componentes — cada uma rola por dentro de si mesma, sem passar por
+   makeFloatingPanel — ou a barra de componentes personalizados na lateral,
+   #toolbar) ficaria com a barra de rolagem feia padrão do navegador,
+   destoando do resto. "auto"/"scroll" em cada elemento continua decidindo
+   QUANDO a barra aparece; isto só decide a APARÊNCIA, em qualquer lugar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #5a5a5a rgba(0, 0, 0, 0.15);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #5a5a5a;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #7a7a7a;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Contorno tracejado cinza-escuro que acompanha o cursor enquanto o painel
+   está sendo arrastado pelo "pixel" de reposicionar — o painel de verdade
+   só pula pra lá ao soltar o botão (ver moveHandle "mouseup",
+   makeFloatingPanel, dialog.js). */
+.fp-drag-preview {
+  position: fixed;
+  border: 2px dashed #3a3a3a;
+  background: rgba(58, 58, 58, 0.15);
+  pointer-events: none;
+  z-index: 3300;
+  box-sizing: border-box;
+}
+
+#info {
+  position: fixed;
+  bottom: 10px;
+  left: 112px; /* ao lado da barra de ferramentas, que numa janela baixa vai até embaixo */
+  color: #888;
+  font-family: sans-serif;
+  font-size: 13px;
+  user-select: none;
+  pointer-events: none;
+}
+
+#hud {
+  position: fixed;
+  top: 48px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(40, 40, 40, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 12px;
+  color: #ccc;
+  user-select: none;
+  /* Task #346 — pedido do usuário: "faça com que o HUD fique aparente em
+     todos os 4 modos de visualização, inclusive no segundo editor". Sem
+     "z-index" nenhum aqui (o padrão, "auto"), o HUD ficava sempre por
+     TRÁS de qualquer overlay com z-index explícito — ".vm-overlay" (Placa/
+     3D/Diagrama de blocos, z-index 1400/2001) e ".cse-overlay" (segundo
+     editor de "Montar componente"/mini-grade do barramento, z-index
+     2000/2002/2010) — mesmo o HUD sendo "position: fixed" e aparecendo
+     DEPOIS deles no DOM, um elemento com z-index explícito sempre pinta
+     por cima de outro com z-index "auto", não importa a ordem no HTML.
+     2600 fica acima de qualquer um desses overlays (o maior já usado por
+     eles é 2010), mas abaixo da janela de Configurações (3000) e de
+     diálogos genéricos (2500/3000, ver mais abaixo neste arquivo) — o HUD
+     não deve tampar uma janela de verdade aberta por cima dele. */
+  z-index: 2600;
+  /* Antes "pointer-events: none" (só reativado em elementos pontuais como
+     ".hud-speed-row"/".hud-pixelated-row") — o painel inteiro virou uma
+     "janela" de verdade (pedido do usuário, task #255): clicar/arrastar em
+     cima dele NUNCA deve vazar para a grade de simulação por baixo. */
+  pointer-events: auto;
+  min-width: 190px;
+}
+
+/* Barra de título compartilhada pelas 3 "janelas" flutuantes (HUD, painel de
+   depuração — ".hud-perfdebug-title" reaproveita esta mesma classe — e
+   minimapa): clicar e arrastar em QUALQUER ponto dela move a janela inteira
+   (não mais um "pontinho" 12x12 escondido no canto — pedido do usuário: "na
+   parte de cima, poderão ser movidas por ali"). O "x" para fechar mora na
+   ponta direita desta mesma barra.
+   O gradeado de pontos usado antes nessas alças fica GUARDADO para uma
+   funcionalidade futura (pedido explícito do usuário) — não é mais usado
+   aqui. */
+.panel-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: move;
+  margin: -6px -10px 4px -10px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px 4px 0 0;
+  font-weight: bold;
+}
+
+.panel-titlebar-label {
+  white-space: nowrap;
+}
+
+/* Botão "x" de fechar — presente em toda janela flutuante nova (HUD, painel
+   de depuração, minimapa). Fechar aqui só desliga a opção correspondente em
+   appSettings (showHud/showPerfDebugOverlay/showMinimap) — reabrir é sempre
+   possível pelo ícone 30x30 correspondente na barra superior (ver
+   "#panel-icon-bar", abaixo). */
+.panel-titlebar-close {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  line-height: 14px;
+  text-align: center;
+  border-radius: 3px;
+  flex-shrink: 0;
+  color: #ccc;
+  font-weight: bold;
+  /* Fixado aqui (em vez de herdar do container pai) — pedido do usuário:
+     "o x de HUD, painel de depuração e minimapa têm tamanhos diferentes
+     entre si". A caixa (width/height/line-height acima) já era idêntica
+     nos três; o glifo "×" dentro dela é quem variava, porque font-size não
+     era definido aqui — cada um herdava o font-size do próprio container
+     (#hud = 12px, .hud-perfdebug-panel = 11px, #minimap-panel = tamanho
+     padrão do navegador, ~16px), fazendo o "x" do minimapa parecer bem
+     maior que os outros dois apesar da caixa ser igual. */
+  font-size: 12px;
+}
+
+.panel-titlebar-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Barra superior com um ícone 30x30 por janela flutuante (HUD, painel de
+   depuração, minimapa — cada uma se registra sozinha, ver
+   "registerTogglablePanel", hud.js), lado a lado, no canto superior direito
+   da tela — pedido explícito do usuário (task #255). Clicar liga/desliga a
+   janela correspondente. */
+.panel-icon-bar {
+  position: fixed;
+  /* Dentro do cabeçalho de tela inteira (ver "#app-header", abaixo, task
+     #424): encostado na direita dele, centralizado na altura de 30px. */
+  top: 0;
+  right: 10px;
+  height: 30px;
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  z-index: 2001;
+  pointer-events: auto;
+}
+
+/* Cabeçalho de tela inteira (task #424 — pedido do usuário: "vamos
+   implementar um cabeçalho na tela inteira com altura de 30px"): faixa fixa
+   no topo, largura total, onde ficam os controles contextuais do que estiver
+   em foco no momento (hoje: os do barramento — quantidade de fios e o botão
+   "Fechar barramento") mais os ícones de painel já existentes, à direita
+   (ver ".panel-icon-bar", acima). Fica ABAIXO das janelas flutuantes em
+   z-index (elas usam valores bem maiores), mas acima da grade.
+   ALTURA VARIÁVEL (pedido do usuário: "para evitar o scroll, coisas
+   espremidas e os novos botões ficarem atrás do botão do hud, coloque em uma
+   segunda linha"): "height" fixo virou "min-height" — o grupo de controles do
+   barramento (".app-header-group", abaixo) pode crescer para duas linhas, e
+   o cabeçalho cresce junto. "align-items: flex-start" (não mais "center")
+   porque o grupo do barramento (alto, duas linhas) e o do ramo em edição
+   (baixo, uma linha só) passam a ter alturas DIFERENTES lado a lado — centralizar
+   a linha mais baixa faria ela "flutuar" no meio da mais alta, em vez de
+   alinhar pelo topo como o resto da tela. */
+#app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  min-height: 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  /* Reserva à direita o espaço da ".panel-icon-bar" (4 ícones de 30px + os
+     espaços entre eles + a margem), para que os controles do barramento nunca
+     nasçam por baixo deles — task #466. O registro de botões (ui-buttons.js)
+     cuida do caso geral; esta reserva resolve o caso fixo do cabeçalho sem
+     depender de medida em tempo de execução. Vale só para a PRIMEIRA linha —
+     é por isso que os controles mais importantes (fechar/quantidade/
+     mudanças/distância) vão na primeira linha do grupo do barramento, e os
+     de aparência (cosméticos) na segunda: a segunda linha tem a largura
+     inteira livre, sem precisar reservar nada (os ícones do HUD já não
+     alcançam mais até ali). */
+  padding: 0 184px 0 10px;
+  overflow: visible;
+  background: rgba(28, 28, 28, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: sans-serif;
+  font-size: 11.5px;
+  color: #ccc;
+  z-index: 2000;
+  user-select: none;
+}
+
+/* Grupo de controles do barramento dentro do cabeçalho — só aparece quando
+   há um barramento aberto/selecionado (ver updateBusOpenBanner, bus-editor.js). */
+.app-header-bus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Container do grupo inteiro do barramento — uma COLUNA de duas
+   ".app-header-row" (ver logo abaixo), em vez de uma fileira só. */
+.app-header-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+/* Uma linha do cabeçalho do barramento (task de duas linhas, acima) — mesma
+   altura de sempre (30px, "line-height" pelos próprios controles de 20-22px
+   já usados neles). "flex-wrap: wrap" aqui é só uma rede de segurança para
+   uma janela EXTREMAMENTE estreita — o normal é cada linha caber inteira. */
+.app-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 22px;
+}
+
+.app-header-bus input[type="number"],
+.app-header-row input[type="number"] {
+  width: 54px;
+  height: 20px;
+  box-sizing: border-box;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  font-size: 11px;
+  padding: 0 4px;
+}
+
+/* Seletores de estilo do barramento no cabeçalho (quantidade/mudanças/
+   desenho/preenchimento) — compactos para caber na faixa de 30px. */
+.app-header-select {
+  height: 20px;
+  box-sizing: border-box;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  font-size: 11px;
+  padding: 0 2px;
+}
+
+.app-header-color {
+  width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+  background: #1a1a1a;
+  cursor: pointer;
+}
+
+.app-header-btn {
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 183, 77, 0.7);
+  background: rgba(255, 183, 77, 0.85);
+  color: #1e1e1e;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-header-btn:hover {
+  background: #ffc98a;
+}
+
+/* Seletor com ÍCONE + seta, para os três controles de "Desenho" do
+   barramento (pedido do usuário: "cada uma com botão seta. Ao clicar no
+   botão, apenas troca diretamente entre as opções e, ao clicar na seta,
+   abre-se as opções... os botões devem ter ícones indicando como o
+   barramento ficaria visualmente") — ver makeIconPicker, bus-editor.js. O
+   <select> nativo por trás continua existindo (só escondido, "display:none"),
+   como fonte de verdade única para o bind() de sempre. */
+.app-header-icon-pick {
+  display: flex;
+  align-items: stretch;
+  height: 22px;
+}
+
+.app-header-icon-box {
+  width: 30px;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-right: none;
+  border-radius: 3px 0 0 3px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.app-header-icon-box:hover {
+  background: #262626;
+}
+
+.app-header-icon-box svg {
+  display: block;
+  width: 20px;
+  height: 14px;
+}
+
+.app-header-icon-arrow {
+  width: 16px;
+  height: 22px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  color: #999;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0 3px 3px 0;
+  cursor: pointer;
+  padding: 0;
+  font-size: 9px;
+  line-height: 1;
+}
+
+.app-header-icon-arrow:hover {
+  background: #262626;
+  color: #ddd;
+}
+
+.panel-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(40, 40, 40, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  cursor: pointer;
+  color: #aaa;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 9px;
+  font-weight: bold;
+  user-select: none;
+  line-height: 1;
+}
+
+.panel-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.panel-icon-btn-active {
+  border-color: #4fc3f7;
+  color: #4fc3f7;
+}
+
+/* Botão "?" e o menu dele (ver js/ferramentas/menu-ajuda.js). */
+.panel-icon-btn-ajuda { order: 9; font: bold 15px sans-serif; color: #e8a33d; border-color: rgba(232, 163, 61, 0.6); }
+.ajuda-menu {
+  position: fixed; z-index: 3100; display: flex; flex-direction: column; gap: 2px; min-width: 210px; padding: 6px;
+  background: rgba(30, 30, 30, 0.98); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55); font-family: sans-serif;
+}
+.ajuda-menu hr { width: 100%; border: none; border-top: 1px solid rgba(255, 255, 255, 0.14); margin: 4px 0; }
+.ajuda-item { padding: 7px 10px; background: transparent; border: none; border-radius: 5px; color: #ddd; font-size: 13px; text-align: left; white-space: nowrap; cursor: pointer; }
+.ajuda-item:hover, .ajuda-item:focus-visible { background: rgba(232, 163, 61, 0.2); color: #fff; outline: none; }
+.ajuda-texto { color: #ccc; font-size: 13px; line-height: 1.55; margin: 0 0 10px; }
+.ajuda-texto a { color: #4fc3f7; word-break: break-all; }
+.ajuda-exemplos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 6px; max-height: 56vh; overflow-y: auto; margin-bottom: 14px; }
+.ajuda-exemplo { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; background: #333; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: #bbb; font-size: 12px; text-align: left; cursor: pointer; }
+.ajuda-exemplo b { color: #e8a33d; font-size: 13px; }
+.ajuda-exemplo:hover, .ajuda-exemplo:focus-visible { border-color: #e8a33d; background: #3b3b3b; outline: none; }
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.hud-label {
+  color: #888;
+}
+
+.hud-value {
+  color: #e8a33d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Linha do controle de velocidade da simulação (ver hud.js,
+   Hud._createSpeedControl) — a única linha do HUD que precisa reagir a
+   clique/arrasto: o painel inteiro tem pointer-events:none (não deve
+   atrapalhar cliques na grade por baixo dele), então só esta linha reativa
+   pointer-events:auto, ficando "por cima" do resto que continua clicável
+   através do painel. */
+.hud-speed-row {
+  pointer-events: auto;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-pause-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin-right: 6px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.hud-pause-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hud-speed-slider {
+  flex: 1;
+  margin: 0 8px;
+  accent-color: #e8a33d;
+  cursor: pointer;
+}
+
+.hud-speed-value {
+  min-width: 34px;
+  text-align: right;
+}
+
+/* Barra de progresso "Ativando otimizações em..." (ver hud.js,
+   Hud._createAutoOptimizeBar / setupAutoPerformanceOptimizer, main.js): só
+   aparece enquanto o FPS está de fato abaixo do limite configurado,
+   enchendo da esquerda pra direita conforme o tempo sustentado se aproxima
+   do limite configurável (appSettings.autoOptimizeSustainSeconds) — some de
+   novo assim que o FPS se recupera antes de completar. */
+.hud-autoopt-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-autoopt-label-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.hud-autoopt-label {
+  color: #e05252;
+  font-size: 11px;
+  flex: 1 1 auto;
+}
+
+/* Botão "Reverter otimizações" nas Configurações, logo abaixo de "Ativar
+   otimizações automaticamente com FPS baixo" — só aparece quando o FPS baixo
+   já alterou as configurações (ver updateRevertButtonVisibility, settings.js). */
+.settings-autoopt-revert-row {
+  justify-content: flex-start;
+  padding-top: 0;
+  padding-bottom: 8px;
+}
+
+.settings-autoopt-revert-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(224, 82, 82, 0.12);
+  border: 1px solid rgba(224, 82, 82, 0.4);
+  border-radius: 4px;
+  color: #f0a0a0;
+  font-size: 11px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.settings-autoopt-revert-btn:hover {
+  background: rgba(224, 82, 82, 0.22);
+}
+
+.settings-autoopt-revert-btn svg {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+
+/* Botão de atalho embutido na própria mensagem (task: "junto, ali mesmo, não
+   só na notificação") — mesmo destino de "Abrir configuração" na notificação
+   (ver hud.onAutoOptimizeShortcutClick, main.js). */
+.hud-autoopt-shortcut-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  color: #ddd;
+  font-size: 10px;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+/* Ícone (estrela) embutido no botão "Configurar" do aviso de FPS baixo (ver
+   hud.js, _createAutoOptimizeBar) — mesmo ícone usado nas Configurações ao
+   lado de "Ativar otimizações automaticamente com FPS baixo". */
+.hud-autoopt-shortcut-btn svg {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+}
+
+.hud-autoopt-shortcut-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hud-autoopt-row-reverting .hud-autoopt-shortcut-btn {
+  border-color: rgba(139, 195, 74, 0.5);
+}
+
+.hud-autoopt-track {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hud-autoopt-fill {
+  height: 100%;
+  width: 0%;
+  background: #e05252;
+  border-radius: 3px;
+  transition: width 0.15s linear;
+}
+
+/* Sentido contrário (ver "reverting", Hud.setAutoOptimizeProgress/hud.js):
+   FPS já recuperado, otimizações prestes a DESLIGAR sozinhas — verde em vez
+   de vermelho, pra não parecer o mesmo aviso de "problema" de antes. */
+.hud-autoopt-row-reverting .hud-autoopt-label {
+  color: #8bc34a;
+}
+
+.hud-autoopt-row-reverting .hud-autoopt-fill {
+  background: #8bc34a;
+}
+
+/* Indicador "modo pixelizado" (ver Hud._createPixelatedIndicator, hud.js —
+   appSettings.disableAntialiasing, settings.js): mesmo ícone mostrado ao
+   lado da opção correspondente na janela de Configurações. */
+.hud-pixelated-row {
+  /* Reativa clique (o HUD inteiro tem "pointer-events: none" por padrão —
+     mesmo mecanismo já usado por .hud-speed-row, acima): clicável, leva
+     direto às Configurações (ver Hud.onPixelatedIndicatorClick, hud.js). */
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 3px;
+  align-items: center;
+  /* .hud-row (acima) define "justify-content: space-between", pensado pra
+     linhas rótulo+valor (ex.: "Componentes: 5"). Aqui só há ícone+rótulo (sem
+     valor à direita), então o space-between empurrava o texto pra ponta
+     oposta do painel, longe do ícone — sobrescreve para os dois ficarem
+     juntos, coladinhos pelo gap. */
+  justify-content: flex-start;
+  gap: 6px;
+  /* Preenchimento nos 4 lados (antes só tinha padding-top, deixando o
+     conteúdo grudado nas bordas inferior/laterais em vez de "sobrar"
+     espaço igual ao redor). A margem lateral negativa cancela esse
+     padding lateral pro ÍCONE continuar alinhado com as outras linhas do
+     HUD acima (que não têm padding nenhum) — só estica o retângulo do
+     fundo/hover um pouco pros lados, sem deslocar o conteúdo visualmente. */
+  margin: 4px -6px 0 -6px;
+  padding: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-pixelated-row:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Botão "Debug barramento" (ver Hud._createBusDebugToggle, hud.js —
+   isBusDebugOverlayEnabled/toggleBusDebugOverlay, bus-component.js): mesmo
+   atalho de teclado F9. DESLIGADO por padrão (sem a classe "-active") — só
+   uma ferramenta de depuração visual, não deve chamar atenção sem ser
+   ligada de propósito. */
+.hud-busdebug-row {
+  pointer-events: auto;
+  justify-content: flex-start;
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.hud-busdebug-btn {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: #ccc;
+  font-size: 10px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.hud-busdebug-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hud-busdebug-btn-active {
+  background: rgba(255, 120, 255, 0.22);
+  border-color: rgba(255, 120, 255, 0.75);
+  color: #ffd9ff;
+}
+
+/* Painel "Depuração de desempenho" (ver Hud._createPerfDebugOverlay, hud.js
+   — appSettings.showPerfDebugOverlay, settings.js): posição default logo
+   ABAIXO do HUD principal, mesmo lado direito (recalculada a cada quadro em
+   Hud.update — a altura do HUD muda sozinha) — antes ficava fixo no canto
+   inferior esquerdo, por baixo da barra de ferramentas lateral (bug
+   relatado pelo usuário). Arrastável pela alça no título (ver
+   ".hud-perfdebug-drag-handle", abaixo) a partir daí. */
+.hud-perfdebug-panel {
+  position: fixed;
+  right: 10px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: rgba(30, 30, 30, 0.85);
+  border: 1px solid rgba(255, 152, 0, 0.25);
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 11px;
+  color: #ccc;
+  user-select: none;
+  /* Painel inteiro agora captura clique/arrasto (era "pointer-events: none"
+     com só a alcinha reativada) — pedido do usuário (task #255): nada por
+     trás desta janela deve reagir enquanto o cursor está sobre ela. */
+  pointer-events: auto;
+  min-width: 220px;
+  z-index: 1500;
+}
+
+/* Toda a barra de título agora é a área de arrastar (reaproveita
+   ".panel-titlebar", ver acima) — antes só um pontinho 12x12 escondido
+   (".hud-perfdebug-drag-handle", removida) fazia isso. */
+.hud-perfdebug-title {
+  color: #ffb74d;
+}
+
+.hud-perfdebug-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.hud-perfdebug-label {
+  color: #888;
+}
+
+/* Ícone opcional ao lado do rótulo de uma linha do painel de depuração (ver
+   addRow(key, label, iconSvg), hud.js — ex.: o contador do gatilho "hover
+   mudou de alvo"). Mesma ideia de .form-dialog-label-icon (settings.js). */
+.hud-perfdebug-label-icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+
+.hud-perfdebug-value {
+  color: #ffb74d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "Modo de depuração (perfil de funções)" — ver PerfProfiler (engine.js) e
+   Hud._createPerfDebugOverlay/_createPerfProfilerRow (hud.js): seção extra
+   dentro do MESMO painel de depuração de sempre, só visível com
+   appSettings.enablePerfProfiler ligado (settings.js) — um ranking (mais
+   caro primeiro) com barra de proporção + minigráfico (sparkline) por item,
+   pedido do usuário para descobrir ONDE o tempo de quadro está indo mesmo
+   com o cache estático/Path2D/etc. já ligados. */
+.hud-perfdebug-profiler-section {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(79, 195, 247, 0.25);
+  min-width: 320px;
+}
+
+.hud-perfdebug-profiler-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #4fc3f7;
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+
+.hud-perfdebug-profiler-reset {
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgba(79, 195, 247, 0.12);
+  border: 1px solid rgba(79, 195, 247, 0.4);
+  color: #4fc3f7;
+  border-radius: 3px;
+  font-size: 10px;
+  font-family: inherit;
+  padding: 1px 6px;
+}
+
+.hud-perfdebug-profiler-reset:hover {
+  background: rgba(79, 195, 247, 0.25);
+}
+
+.hud-perfdebug-profiler-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 260px;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.hud-perfdebug-profiler-row {
+  display: grid;
+  grid-template-columns: 1fr 60px 34px 52px;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hud-perfdebug-profiler-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #ccc;
+}
+
+.hud-perfdebug-profiler-bar-track {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.hud-perfdebug-profiler-bar-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4fc3f7, #ff8a65);
+  border-radius: 3px;
+  transition: width 0.15s linear;
+}
+
+.hud-perfdebug-profiler-spark {
+  width: 34px;
+  height: 16px;
+  display: block;
+}
+
+.hud-perfdebug-profiler-value {
+  color: #ffb74d;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.hud-pixelated-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  /* Zera o espaço extra que um <svg> inline deixa embaixo dele (reservado
+     pra descendentes de texto, tipo "vertical-align: baseline" padrão) —
+     isso é o que fazia o ícone parecer "mais alto" que o texto "Pixelizado"
+     ao lado, mesmo com align-items:center na linha inteira. */
+  line-height: 0;
+}
+
+.hud-pixelated-icon svg {
+  display: block;
+}
+
+#toolbar {
+  position: fixed;
+  /* Altura DE VERDADE do cabeçalho de tela inteira (ver "--app-header-h",
+     "html, body" e "#app-header", acima — task #424) + o respiro de 10px de
+     sempre: sem isto, o topo da barra de ferramentas ficaria escondido atrás
+     do cabeçalho. Era um "40px" fixo (30px + 10px) enquanto o cabeçalho só
+     tinha uma linha; com o grupo do barramento podendo crescer para duas
+     (pedido do usuário, ver ".app-header-group"), a variável CSS —
+     atualizada via JS por "syncAppHeaderHeight", bus-editor.js — acompanha o
+     tamanho real a cada instante. */
+  top: calc(var(--app-header-h, 30px) + 10px);
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Largura suficiente para caber a grade 2x-vários de componentes
+     (.toolbar-group-components, abaixo) — 2 botões de 36px lado a lado,
+     com o mesmo respiro (gap) de sempre entre eles. As demais ferramentas
+     (.toolbar-group-top) continuam 1 por linha, só que centralizadas numa
+     barra um pouco mais larga agora. */
+  width: 84px;
+  background: rgba(40, 40, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 4px;
+  /* Cada componente novo (relé, fonte, chave, ...) vira mais um botão nesta
+     coluna — sem limite de altura nem rolagem, os últimos botões acabavam
+     "empurrados" para baixo do fim da tela (nenhum erro, só ficavam
+     inacessíveis, sem scrollbar nenhuma pra alcançá-los). Agora a coluna
+     nunca ultrapassa a altura da janela e rola por dentro quando precisar. */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/*
+ * Duas colunas dentro da barra (ver Toolbar em toolbar.js): ferramentas
+ * normais em cima (.toolbar-group-top) e componentes personalizados embaixo
+ * (.toolbar-group-components, empurrado para o fim com margin-top: auto —
+ * só "gruda" no rodapé enquanto sobrar espaço; se a lista crescer demais,
+ * some naturalmente pela rolagem do #toolbar, ver acima).
+ */
+.toolbar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  flex: none;
+}
+
+.toolbar-group-top {
+  /* Mesma grade 2 colunas x vários já usada em .toolbar-group-components,
+     abaixo — mão, criar componente, selecionar, mover, fio, ativar
+     animação, notificações, configurações... ficam lado a lado 2 a 2, em
+     vez de 1 por linha, ocupando bem menos altura da barra. */
+  display: grid;
+  grid-template-columns: repeat(2, 36px);
+  justify-content: center;
+  gap: 4px;
+}
+
+.toolbar-group-components {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  /* Só os componentes (relé, chave, fonte, GND, Vcc, os que o usuário
+     criar/carregar...) viram uma grade de 2 colunas em vez de 1 por linha
+     — as demais ferramentas (.toolbar-group-top, acima) seguem a mesma
+     grade agora também, ver acima. */
+  display: grid;
+  grid-template-columns: repeat(2, 36px);
+  justify-content: center;
+}
+
+.tool-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tool-edit-badge {
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #333;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  opacity: 0.75;
+  cursor: pointer;
+}
+
+.tool-edit-badge:hover {
+  opacity: 1;
+  background: #444;
+}
+
+.tool-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tool-btn.active {
+  background: rgba(232, 163, 61, 0.2);
+  border-color: #e8a33d;
+}
+
+.tool-btn svg {
+  pointer-events: none;
+}
+
+/* Botão "fantasma" sendo arrastado pra reordenar (ver _makeButtonDraggable,
+   toolbar.js) — sai da grade (position: fixed) e segue o cursor direto,
+   levemente maior e "levantado" (sombra), como um ícone sendo arrastado no
+   Android; os outros botões deslizam suavemente ao redor dele (ver
+   transform/transition aplicados via JS, _makeButtonDraggable) em vez de
+   pular de posição — o "piscar" de antes vinha justamente de reordenar o
+   botão de verdade dentro da própria grade a cada pixel de movimento. */
+.tool-btn-ghost {
+  opacity: 0.95;
+  transform: scale(1.08);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  pointer-events: none;
+  cursor: grabbing;
+}
+
+/* Lugar reservado na grade enquanto o botão de verdade está "flutuando"
+   (ver placeholder, _makeButtonDraggable, toolbar.js) — mesmo tamanho de
+   um .tool-btn, contorno tracejado pra indicar "é aqui que ele vai cair". */
+.tool-btn-placeholder {
+  width: 36px;
+  height: 36px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+/* Editor de componentes */
+
+#component-editor-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  align-items: center;
+  justify-content: center;
+  z-index: 2950;
+}
+
+#component-editor-overlay.open {
+  display: flex;
+}
+
+.ce-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  /* A barra de animações cresceu (lista de animações + campo "Quando"), e o
+     painel nunca teve limite de altura — em telas menores ele passava do
+     topo/rodapé da janela. Agora ele nunca ultrapassa a altura visível
+     (com uma margem de 4vh) e, se ainda assim sobrar conteúdo, rola por
+     dentro em vez de vazar da tela. Os tamanhos internos (canvas, painéis)
+     foram reduzidos para caber sem precisar desse scroll na maioria das
+     telas — este limite/scroll fica só como rede de segurança para telas
+     bem pequenas. */
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+/* Barra de título: é por ela que a janela é movida (ver _ensureFloatingPanel).
+   Encosta nas bordas do painel, que tem 10px de respiro; o espaço à direita do
+   "x" é o da alça de redimensionar do canto. */
+.ce-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 auto;
+  margin: -10px -10px 2px;
+  padding: 4px 22px 4px 12px;
+  background: #333;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px 6px 0 0;
+  color: #eee;
+  font: 600 13px sans-serif;
+  cursor: move;
+  user-select: none;
+}
+
+.ce-titlebar-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ce-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.ce-name-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #aaa;
+  font: 12px sans-serif;
+}
+
+.ce-kind-select {
+  max-width: 210px;
+  height: 28px;
+  background: #1e1e1e;
+  color: #eee;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font: 13px sans-serif;
+}
+
+/* Papéis e parâmetros do tipo escolhido (ver _syncKindControls). */
+.ce-params {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #bbb;
+  font: 11px sans-serif;
+}
+
+.ce-param-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.ce-param {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.ce-param-num {
+  width: 58px;
+  height: 20px;
+  box-sizing: border-box;
+  background: #1e1e1e;
+  color: #eee;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font: 11px sans-serif;
+}
+
+.ce-param-dica {
+  color: #8f8f8f;
+  line-height: 1.35;
+}
+
+.ce-papel {
+  padding: 1px 7px;
+  border-radius: 9px;
+  font: 11px sans-serif;
+  background: rgba(76, 175, 80, 0.16);
+  border: 1px solid rgba(76, 175, 80, 0.6);
+  color: #a5d6a7;
+}
+
+.ce-papel.falta {
+  background: rgba(224, 82, 82, 0.14);
+  border-color: #e05252;
+  color: #ef9a9a;
+  cursor: pointer;
+}
+
+.ce-papel.falta:hover {
+  background: rgba(224, 82, 82, 0.3);
+}
+
+.ce-so-codigo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ccc;
+  font: 11px sans-serif;
+}
+
+.ce-script-title {
+  color: #eee;
+  font: 600 12px sans-serif;
+}
+
+/* Uma linha por regra da Lógica (ver _openLogicCardEditor). */
+.ce-regra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #aaa;
+  font: 12px sans-serif;
+}
+
+.ce-regra input {
+  min-width: 0;
+  padding: 5px 6px;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font: 12px 'SFMono-Regular', Consolas, monospace;
+}
+
+.ce-regra-quando { flex: 3 1 0; }
+
+.ce-regra-liga { flex: 2 1 0; }
+
+.ce-regra button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: #3a3a3a;
+  color: #ccc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ce-regras {
+  max-height: 46vh;
+  overflow-y: auto;
+}
+
+.ce-name-input {
+  flex: 0 1 220px;
+  width: 220px;
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.ce-close-btn {
+  /* Fica dentro do fluxo normal do .ce-header (coluna 1), empurrado para a
+     ponta direita da PRÓPRIA coluna 1 via justify-content: space-between no
+     .ce-header. Cada coluna tem seu próprio "x" (este aqui é o da coluna 1);
+     o da coluna 2 é o .ce-panel-close-btn, dentro da aba de scripts/lógica.
+     Isso evita que os dois "x" se sobreponham quando a coluna 2 está
+     aberta. */
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  color: #ccc;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.ce-close-btn:hover {
+  color: #fff;
+}
+
+/*
+ * Segundo "x", só na coluna 2 (painel Script/JSON ou Lógica — ver
+ * .ce-script-tabs, onde fica): fecha só ESSA coluna (mesmo efeito de
+ * apertar de novo o botão "Script"/"Lógica" que a abriu), sem fechar o
+ * editor inteiro. Empurrado para a ponta direita da barra de abas via
+ * margin-left: auto (não precisa de position: absolute — a barra de abas já
+ * é a largura certa, da coluna 2, ao contrário do cabeçalho da coluna 1).
+ */
+.ce-panel-close-btn {
+  margin-left: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.ce-panel-close-btn:hover {
+  color: #fff;
+}
+
+.ce-piece-toolbar {
+  display: flex;
+  /* Rede de segurança contra a coluna 1 (.ce-main-left) ficar mais estreita
+     que a barra inteira (arrastando a divisória Script/JSON demais pra
+     esquerda — ver MIN_LEFT_WIDTH, _makeSplitHandleResizable,
+     component-editor.js, que evita isso na maioria dos casos calculando um
+     limite máximo pro painel da direita) — sem "flex-wrap", os botões
+     vazariam por cima da divisória/painel da direita em vez de simplesmente
+     quebrar linha. */
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ce-piece-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.ce-piece-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.ce-piece-btn.active {
+  background: rgba(232, 163, 61, 0.2);
+  border-color: #e8a33d;
+}
+
+/*
+ * Separa visualmente, no editor, o que é LÓGICA ELÉTRICA (terminal, contato,
+ * fonte, Lógica, Temporizador — decide COMO os terminais se ligam, mas não
+ * desenha nada por si só) do que é DESENHO/ANIMAÇÃO (caixa de nome,
+ * retângulo, reta, elipse — exatamente o que aparece desenhado na grade de
+ * simulação). Um verde (mesma família do terminal) marca o grupo "Circuito";
+ * um azul (mesma família da Fonte) marca o grupo "Desenho" — os dois tons já
+ * tinham esse significado em outros lugares do app, então reaproveitar aqui
+ * ajuda a reconhecer o grupo sem precisar decorar uma cor nova.
+ */
+.ce-piece-btn.ce-group-circuit {
+  background: rgba(76, 175, 80, 0.12);
+}
+
+.ce-piece-btn.ce-group-visual {
+  background: rgba(79, 195, 247, 0.12);
+}
+
+.ce-group-label {
+  font-family: sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  align-self: center;
+  margin-right: 1px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.ce-group-label-circuit {
+  color: #4caf50;
+}
+
+.ce-group-label-visual {
+  color: #4fc3f7;
+}
+
+.ce-toolbar-divider {
+  width: 1px;
+  align-self: stretch;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 2px 4px;
+}
+
+.ce-vis-toggle-btn {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  margin-right: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  opacity: 0.85;
+}
+
+.ce-vis-toggle-btn:hover {
+  opacity: 1;
+}
+
+.ce-vis-toggle-btn.ce-vis-off {
+  opacity: 0.35;
+}
+
+.ce-vis-toggle-btn.ce-vis-off svg circle {
+  fill: #777 !important;
+}
+
+.ce-vis-toggle-btn.ce-vis-off svg path {
+  stroke: #777 !important;
+}
+
+/*
+ * Segunda divisão, ortogonal a Circuito/Desenho: dentro do Circuito, uma
+ * peça pode aparecer desenhada na grade de SIMULAÇÃO (Terminal/Contato/
+ * Fonte) ou existir só como lógica/dado interno, sem desenho próprio na
+ * simulação (Lógica, Temporizador — ver ce-hidden-in-sim). O bolinha cinza
+ * no canto do botão é esse aviso; sem ela, a peça aparece normalmente.
+ */
+.ce-piece-btn.ce-hidden-in-sim::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #888;
+  border: 1px solid #1e1e1e;
+}
+
+/*
+ * Segunda barra: "elementos de desenho" (retângulo/reta/elipse) — os únicos
+ * animáveis por quadros-chave, ao contrário de terminal/contato/fonte
+ * (elementos de circuito, ligados à simulação). A faixa de quadros-chave
+ * (ce-anim-panel) fica ao lado dos 3 botões, já que só se aplica a eles.
+ */
+.ce-draw-toolbar {
+  margin-top: 4px;
+  align-items: center;
+}
+
+.ce-anim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: 10px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/*
+ * Barra de seleção da animação sendo editada (this._activeAnimationId) — um
+ * componente pode ter várias, cada uma com seus próprios quadros-chave e,
+ * opcionalmente, uma condição "when" que decide qual delas toca na grade
+ * principal (ver pickActiveAnimation em tools.js).
+ */
+.ce-anim-list-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ce-anim-select {
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font-size: 11px;
+  padding: 3px 4px;
+  max-width: 140px;
+}
+
+.ce-anim-list-bar .ce-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ce-anim-list-bar .ce-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ce-anim-when-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #999;
+  font-size: 10px;
+  font-family: sans-serif;
+}
+
+.ce-anim-when {
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font-size: 11px;
+  padding: 3px 5px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  width: 260px;
+}
+
+.ce-anim-when.ce-input-error {
+  border-color: #e05252;
+}
+
+.ce-anim-when-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.ce-anim-when-help-btn {
+  background: #3a3a3a;
+  color: #9c9cff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ce-anim-when-help-btn:hover {
+  background: #454545;
+}
+
+.ce-when-help-panel {
+  max-width: 480px;
+}
+
+.ce-when-help-body {
+  max-height: 55vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  color: #ccc;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ce-when-help-body p {
+  margin: 0 0 8px;
+}
+
+.ce-when-help-body ul {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.ce-when-help-body li {
+  margin-bottom: 4px;
+}
+
+.ce-when-help-body code {
+  background: #1a1a1a;
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-family: 'SFMono-Regular', Consolas, monospace;
+  color: #e8c07d;
+}
+
+.ce-anim-time-inputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ce-anim-time-inputs label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #999;
+  font-size: 11px;
+  font-family: sans-serif;
+}
+
+.ce-anim-time-inputs input[type="number"] {
+  width: 48px;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  font-size: 11px;
+  padding: 3px 4px;
+}
+
+.ce-anim-loop-label {
+  white-space: nowrap;
+}
+
+.ce-anim-loop-label input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.ce-anim-play-btn {
+  /* Largura/altura fixas (em vez de padding esticando com o conteúdo) —
+     sem isso, o botão mudava de tamanho ao trocar entre "▶" (play) e "■"
+     (stop), já que os dois caracteres têm larguras diferentes. */
+  width: 28px;
+  height: 24px;
+  padding: 0;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.ce-anim-strip {
+  display: flex;
+  gap: 2px;
+}
+
+.ce-anim-frame {
+  width: 10px;
+  height: 20px;
+  background: #3a3a3a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1px;
+  cursor: pointer;
+}
+
+.ce-anim-frame:hover {
+  background: #4a4a4a;
+}
+
+.ce-anim-frame.active {
+  background: #e8a33d;
+  border-color: #e8a33d;
+}
+
+/*
+ * Quadro com pelo menos um elemento de desenho posicionado nele (ver
+ * _captureKeyframeIfActive) — uma marca verde discreta embaixo, que
+ * PERMANECE mesmo quando o quadro não é o selecionado/atual (indica só que
+ * ali existe uma marcação, diferente da seleção/reprodução, que usam o
+ * amarelo de ".active" — ver _setPlayheadFrame).
+ */
+.ce-anim-frame.has-keyframe {
+  box-shadow: inset 0 -3px 0 0 #8bc34a;
+}
+
+.ce-piece-btn-erase.active {
+  background: rgba(224, 82, 82, 0.2);
+  border-color: #e05252;
+}
+
+.ce-workspace {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  /* Mesma ideia de .settings-dialog-fields-scroll/.cc-list, acima: aproxima
+     a barra de rolagem (quando este painel encolhe e makeFloatingPanel
+     ativa overflow aqui — ver dialog.js/component-editor.js) da borda de
+     verdade do painel (.ce-panel, 10px de padding), não bem no meio dele. */
+  margin-right: -8px;
+  padding-right: 4px;
+}
+
+/*
+ * As duas "janelas" do editor, ao estilo Blender (áreas redimensionáveis
+ * lado a lado, do topo à base do editor inteiro, separadas por uma
+ * divisória arrastável — ver .ce-split-handle/_makeSplitHandleResizable):
+ * .ce-main-split é a linha inteira; .ce-main-left é a coluna 1 (cabeçalho
+ * com o nome, barras de ferramentas, canvas/peças e rodapé — tudo que NÃO é
+ * o painel Script/JSON/Lógica); a coluna 2 é o painel que estiver aberto no
+ * momento (ver ce-script-panel logo abaixo), que preenche a MESMA altura da
+ * coluna 1 (align-items padrão = stretch). Sem nenhum painel aberto,
+ * .ce-main-left ocupa a largura toda (flex: 1) e a divisória some (ver
+ * _syncSplitHandle).
+ */
+.ce-main-split {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ce-main-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  /* Última rede de segurança: mesmo com o flex-wrap das barras de
+     ferramentas (ver .ce-piece-toolbar, acima), nada desta coluna deve
+     vazar visualmente por cima da divisória/painel da direita se ainda
+     assim ficar mais larga que o espaço disponível. */
+  overflow: hidden;
+}
+
+.ce-split-handle {
+  display: none;
+  align-self: stretch;
+  width: 10px;
+  margin: 0 2px;
+  cursor: ew-resize;
+  position: relative;
+}
+
+.ce-split-handle.open {
+  display: block;
+}
+
+.ce-split-handle::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.ce-split-handle:hover::after {
+  background: #9c9cff;
+}
+
+.ce-canvas {
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  cursor: crosshair;
+}
+
+.ce-script-btn svg {
+  opacity: 0.9;
+}
+
+/*
+ * Painel lateral com a lista do que já foi inserido no componente, agrupado
+ * por tipo (Caixas/Terminais/Contatos/Fontes/Nome) com a quantidade de cada
+ * um — sempre visível, ao lado do canvas, para tirar a dúvida sobre se uma
+ * peça nova foi mesmo adicionada (evita confundir com sobreposição visual).
+ */
+.ce-parts-panel {
+  display: flex;
+  flex-direction: column;
+  width: 160px;
+  height: 330px;
+  background: #232323;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  padding: 8px;
+  overflow-y: auto;
+  font-family: sans-serif;
+}
+
+.ce-parts-title {
+  color: #ccc;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ce-parts-group {
+  margin-bottom: 10px;
+}
+
+.ce-parts-group-title {
+  color: #e8a33d;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+
+.ce-parts-count {
+  color: #999;
+  font-weight: 400;
+}
+
+.ce-parts-item {
+  color: #ccc;
+  font-size: 11px;
+  padding: 1px 0 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ce-parts-empty {
+  color: #666;
+  font-style: italic;
+}
+
+/*
+ * Painel "Script"/"Lógica" — a "segunda janela" do editor (ver
+ * .ce-main-split, mais acima): fica escondido até o botão correspondente
+ * ser clicado, e então preenche a MESMA altura da coluna da esquerda o
+ * tempo todo (align-items: stretch no pai — por isso SEM "height" fixo
+ * aqui, ao contrário de antes). Redimensionável na LARGURA arrastando a
+ * divisória entre as duas janelas (ver .ce-split-handle/
+ * _makeSplitHandleResizable em component-editor.js).
+ */
+.ce-script-panel {
+  display: none;
+  flex-direction: column;
+  width: 340px;
+  min-width: 220px;
+  max-width: 900px;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.ce-script-panel.open {
+  display: flex;
+}
+
+.ce-script-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.ce-script-tab {
+  background: #3a3a3a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  color: #ccc;
+  font-family: sans-serif;
+  font-size: 12px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.ce-script-tab.active {
+  background: rgba(156, 156, 255, 0.2);
+  border-color: #9c9cff;
+  color: #fff;
+}
+
+/* Texto curto ao lado das abas JSON/Script avisando o estado de
+   sincronização atual (ver _updateScriptStatus, component-editor.js). */
+.ce-script-status {
+  align-self: center;
+  color: #999;
+  font-family: sans-serif;
+  font-size: 10px;
+  font-style: italic;
+  line-height: 1.3;
+  margin-left: 4px;
+}
+
+/*
+ * Aba "Script" (data-tab="script", painel Script/JSON — não confundir com
+ * data-logic-tab, do painel Lógica): é SÓ o desenho customizado
+ * (drawScript) — mesmo azul (Desenho) usado em .ce-group-visual, mais
+ * acima. A aba "JSON" (data-tab="json") edita o componente INTEIRO
+ * (circuito e desenho), então ganha metade verde/metade azul (gradiente),
+ * em vez de escolher só uma das duas cores.
+ */
+.ce-script-tab[data-tab="script"] {
+  background: rgba(79, 195, 247, 0.15);
+}
+
+.ce-script-tab[data-tab="script"].active {
+  background: rgba(79, 195, 247, 0.32);
+  border-color: #4fc3f7;
+  color: #fff;
+}
+
+.ce-script-tab[data-tab="json"] {
+  background: linear-gradient(90deg, rgba(76, 175, 80, 0.18) 50%, rgba(79, 195, 247, 0.18) 50%);
+}
+
+.ce-script-tab[data-tab="json"].active {
+  background: linear-gradient(90deg, rgba(76, 175, 80, 0.35) 50%, rgba(79, 195, 247, 0.35) 50%);
+  border-color: #9c9cff;
+  color: #fff;
+}
+
+.ce-script-json,
+.ce-script-code {
+  flex: 1;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 8px;
+  resize: none;
+  min-height: 0;
+}
+
+/*
+ * Fluxo unificado da aba "Script" (pedido do usuário: nada mais dividido em
+ * "gerado (só leitura)" em cima / "escrito à mão" embaixo, e sem painel
+ * "Lógica" separado — tudo junto, como "flash cards" reposicionáveis
+ * intercalados com blocos de código escrito à mão livremente — ver
+ * _renderScriptFlow, component-editor.js).
+ */
+.ce-script-flow-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.ce-script-flow-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ce-script-flow-toolbar .ce-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.ce-script-flow {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px;
+}
+
+.ce-script-flow-empty {
+  color: #888;
+  font-size: 11.5px;
+  font-style: italic;
+  padding: 12px 4px;
+}
+
+/* "Flash card": gerado pelas peças (kind='generated') ou Lógica
+   (kind='logic') — não editável diretamente, duplo-clique abre o editor
+   certo. Toda a caixa é a alça de arrastar (draggable=true no elemento). */
+.ce-flash-card {
+  position: relative;
+  border-radius: 5px;
+  padding: 8px 26px 8px 10px;
+  cursor: grab;
+  user-select: none;
+  flex: 0 0 auto;
+}
+
+.ce-flash-card-generated {
+  background: rgba(79, 195, 247, 0.1);
+  border: 1px dashed rgba(79, 195, 247, 0.5);
+}
+
+.ce-flash-card-logic {
+  background: rgba(232, 163, 61, 0.1);
+  border: 1px dashed rgba(232, 163, 61, 0.55);
+}
+
+/* Um card por PEÇA de verdade (terminal/contato/resistor/.../texto — tasks
+   #339-343): ícone (mesmo da barra de ferramentas — ver PIECE_CARD_ICONS,
+   component-editor.js) ao lado do título + valor absoluto ao vivo. Traço
+   sólido (não tracejado como generated/logic acima) para diferenciar
+   visualmente "isto é uma peça de verdade" de "isto é um agregado/lógica". */
+.ce-flash-card-piece {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ce-flash-card-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.ce-flash-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Cursor "seta" (não a "mão" de arrastar herdada de .ce-flash-card) — pedido
+     do usuário: clicar aqui (nem ícone, nem título) não deve parecer que vai
+     abrir o diálogo da peça, e sim indicar a nova ação de duplo-clique
+     (editar código — ver _openPieceCodeEditor, component-editor.js). O
+     título, dentro deste mesmo bloco, restaura o cursor de "mão" logo abaixo,
+     já que ele continua abrindo o diálogo de sempre. */
+  cursor: default;
+}
+
+.ce-flash-card-piece .ce-flash-card-icon,
+.ce-flash-card-piece .ce-flash-card-title {
+  cursor: grab;
+}
+
+.ce-flash-card-value {
+  font-family: sans-serif;
+  font-size: 10.5px;
+  color: #9c9;
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ce-flash-card-title {
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ddd;
+}
+
+.ce-flash-card-hint {
+  font-family: sans-serif;
+  font-size: 10px;
+  color: #999;
+  font-style: italic;
+  margin-top: 2px;
+}
+
+/* Card de peça em modo de edição INLINE de código (task #369) —
+   "block._editingCode", ver _renderScriptFlow, component-editor.js. O
+   próprio retângulo do flash card se amplia (flex-direction column) para
+   caber o textarea. SEM "width: 100%" aqui de propósito (correção pedida
+   pelo usuário: "retire da classe... a propriedade width: 100%. Fazendo
+   isso a largura se preserva") — com "width: 100%" explícito, o card em
+   edição sempre ocupava a largura TOTAL do container flex (".ce-script-
+   flow"), diferente de fora da edição, onde a largura vem só do "flex: 0 0
+   auto" de ".ce-flash-card" combinado com o "align-items: stretch" padrão
+   do container — a mesma largura resultante nos dois casos, mas SEM forçar
+   explicitamente aqui; forçar de novo quebraria a igualdade sempre que
+   ".ce-script-flow" não fizer "stretch" completo (ex.: durante o arrasto,
+   ver "cursor: grab" abaixo). Arrasto pelo cabeçalho agora habilitado (ver
+   ".ce-flash-card-editing-header" e o "makeGhostReorderable" correspondente
+   em component-editor.js) — por isso "cursor: default" foi trocado por um
+   cursor neutro aqui (o cabeçalho tem seu próprio "cursor: grab"). */
+.ce-flash-card-editing-code {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  cursor: default;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+}
+
+/* Título + flag na MESMA linha (pedido do usuário: "aquela flag... alinhe à
+   direita na mesma linha do título do flash card") — título à esquerda, flag
+   empurrada para a direita via "justify-content: space-between" (título tem
+   "flex: 1 1 auto" com "min-width: 0" para poder encolher/truncar em vez de
+   espremer a flag quando o texto é longo). */
+.ce-flash-card-editing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* Pedido do usuário: "quando entra na edição de código do flash card, não
+     está dando para reposicioná-lo (clicar arrastar e soltar pelo seu
+     cabeçalho)" — o cabeçalho agora é a alça de arrasto (ver
+     "makeGhostReorderable" em component-editor.js, ramo "_editingCode"). */
+  cursor: grab;
+}
+
+/* "Flag" avisando que, se salvar com alguma alteração, este card vira
+   código escrito à mão — pedido do usuário: "quando habilitar para a edição
+   de código, coloque uma flag no flash card, indicando que se trata do seu
+   código". */
+.ce-flash-card-editing-flag {
+  flex: 0 0 auto;
+  font-family: sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  color: #e8a33d;
+  background: rgba(232, 163, 61, 0.14);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+  border-radius: 3px;
+  padding: 1px 6px;
+}
+
+.ce-flash-card-editing-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ddd;
+}
+
+/* Campo de edição de código: a ALTURA é "só o suficiente" (pedido do
+   usuário, tarefa #387) — calculada em JS (component-editor.js, com base no
+   nº de linhas) e animada de 0 até o valor alvo via "transition: height"
+   abaixo — o JS desliga a transição (style.transition = 'none') logo depois
+   do primeiro expandir, para não atrapalhar um resize manual (resize:
+   vertical) depois. A LARGURA, ao contrário, nunca deve ter um valor fixo em
+   px (correção pedida pelo usuário: "a largura deve sempre ser definida tal
+   qual o tamanho do painel de script... não por px") — "width: 100%" aqui é
+   exatamente o mesmo mecanismo (esticar 100% do container flex-column
+   ".ce-script-flow", padrão "align-items: stretch") que já deixa um flash
+   card NORMAL (fora de edição, ".ce-flash-card") com a largura do painel
+   "Script" — então o card, ao entrar em edição, já fica com a MESMA largura
+   de sempre, sem precisar de nenhuma trava/captura de pixel em JS (ver
+   remoção de "block._lockedWidth", component-editor.js). */
+/* "flex: 0 0 auto" aqui (pedido do usuário, tarefa #404: "quando se faz um
+   código à mão e salva, dá para regular a altura... vamos implementar isso
+   também quando dá duplo-clique num flash card que não foi editado ainda")
+   — SEM isto, o textarea herdava "flex: 1" da regra genérica ".ce-script-
+   code" acima (equivale a "flex-grow:1; flex-shrink:1; flex-basis:0%"),
+   que dentro deste card em coluna flex faz o algoritmo de flex ignorar
+   tanto a altura calculada em JS quanto qualquer arrasto manual da alcinha
+   "resize: vertical" (o "flex-basis:0%" tem prioridade sobre a altura
+   especificada) — na prática, o "resize" aparecia mas não "colava" depois
+   de soltar o mouse. O bloco de código JÁ SALVO (kind='code',
+   ".ce-script-code-block-input") nunca teve esse problema por usar uma
+   classe própria, sem "flex:1" nenhum — daí funcionar redimensionar nele e
+   não aqui. "flex: 0 0 auto" faz este textarea se comportar como um item de
+   tamanho fixo (definido pela altura calculada/JS ou pelo próprio usuário
+   via arrasto), igual ao bloco salvo. */
+.ce-flash-card-editing-code .ce-script-code {
+  width: 100%;
+  flex: 0 0 auto;
+  resize: vertical;
+  box-sizing: border-box;
+  transition: height 0.16s ease;
+}
+
+/* Explicação da edição inline de código — antes vivia repetida em cada
+   flash card (.ce-flash-card-footer-hint); pedido do usuário (tarefa #389):
+   "colocar em algum outro lugar... em um lugar único... no cabeçalho,
+   junto com a outra informação que já tem ali" — agora fica uma única vez
+   no cabeçalho do painel "Script", logo abaixo da barra de botões
+   (.ce-script-flow-toolbar), ver .ce-script-flow-hint abaixo. */
+.ce-script-flow-hint {
+  font-family: sans-serif;
+  font-size: 10px;
+  color: #999;
+  font-style: italic;
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+/* Pedido do usuário: "coloque-os um em baixo do outro e ambos em baixo do
+   'x' (que deleta o flash card)" — mesma coluna do "×" (.ce-script-block-
+   remove, absoluto em top:4/right:4, 18x18), empilhados logo abaixo dele
+   (26px = 4 + 18 + 4 de respiro). Botões circulares pequenos com ÍCONE
+   (em vez de texto "Cancelar"/"Salvar") para ficar intuitivo mesmo
+   compacto — o texto completo continua disponível no "title" (tooltip). */
+.ce-flash-card-editing-buttons {
+  position: absolute;
+  top: 26px;
+  right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 1;
+}
+
+.ce-flash-card-editing-buttons .ce-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 50%;
+  line-height: 18px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ce-flash-card-code-cancel {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ccc;
+}
+
+.ce-flash-card-code-cancel:hover {
+  background: rgba(224, 82, 82, 0.35);
+  border-color: #e05252;
+  color: #fff;
+}
+
+.ce-flash-card-code-save {
+  background: rgba(92, 184, 92, 0.25);
+  border: 1px solid rgba(92, 184, 92, 0.6);
+  color: #d5f5d5;
+}
+
+.ce-flash-card-code-save:hover {
+  background: rgba(92, 184, 92, 0.45);
+  border-color: #7cd67c;
+  color: #fff;
+}
+
+/* Bloco de código escrito à mão (kind='code') — arrasta só pela alcinha
+   (.ce-script-code-handle), pra não brigar com a seleção de texto dentro do
+   próprio textarea. */
+.ce-script-code-block {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 6px 26px 6px 6px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.ce-script-code-handle {
+  cursor: grab;
+  color: #888;
+  font-family: sans-serif;
+  font-size: 10px;
+  font-style: italic;
+  margin-bottom: 4px;
+  user-select: none;
+}
+
+/* Fantasma/placeholder do bloco de código durante o arrasto pela alcinha —
+   agora usando a MESMA técnica da barra lateral de ferramentas (ver
+   makeGhostReorderable, toolbar.js), em vez do drag-and-drop nativo de
+   antes. Mesmo espírito visual de ".tool-btn-ghost"/".tool-btn-placeholder". */
+.ce-script-block-ghost {
+  opacity: 0.95;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  cursor: grabbing;
+}
+
+.ce-script-block-placeholder {
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 5px;
+  box-sizing: border-box;
+  /* Tarefa #412 (usuário: "às vezes o tracejado fica apenas uma linha, não
+     um retângulo, como deveria"): sem "flex-shrink: 0" aqui, este placeholder
+     era o ÚNICO item flexível (encolhível) dentro de ".ce-script-flow"
+     (display:flex, coluna) sempre que a lista de flash cards já precisava
+     rolar (mais cards do que cabe no painel) — TODOS os cards de verdade
+     usam "flex: 0 0 auto" (".ce-flash-card"/".ce-script-code-block", abaixo),
+     ou seja, se recusam a encolher; o motor de flexbox, precisando encolher
+     ALGUMA COISA para caber no espaço disponível do painel, jogava todo esse
+     encolhimento em cima do placeholder (o único sem essa proteção),
+     colapsando a altura dele perto de 0px — sobrando só a borda tracejada de
+     cima, parecendo uma linha em vez de um retângulo do tamanho do card.
+     Com "flex: 0 0 auto" aqui também, o placeholder passa a se comportar
+     EXATAMENTE como um card de verdade (largura/altura em px, explícitas,
+     nunca encolhidas pelo layout), igual à técnica da barra lateral. */
+  flex: 0 0 auto;
+}
+
+.ce-script-code-block-input {
+  min-height: 70px;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 8px;
+  resize: vertical;
+}
+
+.ce-script-block-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 18px;
+  height: 18px;
+  line-height: 16px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+  color: #ccc;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ce-script-block-remove:hover {
+  background: rgba(224, 82, 82, 0.35);
+  border-color: #e05252;
+  color: #fff;
+}
+
+/* Mini-diálogo de edição do card gerado / do card de Lógica (ver
+   _openGeneratedCardEditor/_openLogicCardEditor, component-editor.js). */
+.choice-dialog-panel.ce-logic-modal-panel {
+  width: 640px;
+  max-width: 92vw;
+  display: flex;
+  flex-direction: column;
+}
+
+.ce-logic-modal-panel .ce-script-code {
+  min-height: 220px;
+  background: #1a1a1a;
+  color: #ddd;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 8px;
+  resize: vertical;
+  width: 100%;
+}
+
+.ce-script-error {
+  color: #e05252;
+  font-size: 11px;
+  margin-top: 4px;
+  min-height: 14px;
+}
+
+.ce-logic-help {
+  color: #999;
+  font-size: 10.5px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+.ce-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ce-btn {
+  background: #3a3a3a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 13px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.ce-btn:hover {
+  background: #454545;
+}
+
+.ce-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ce-btn:disabled:hover {
+  background: #3a3a3a;
+}
+
+/* Botões "Desfazer"/"Refazer"/"Histórico" do editor — só o ícone, sem
+   texto ao lado (svg usa stroke="currentColor", segue a cor do botão). */
+.ce-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 9px;
+  color: #ccc;
+}
+
+.ce-download-btn {
+  background: #e8a33d;
+  border-color: #e8a33d;
+  color: #1e1e1e;
+  font-weight: 600;
+}
+
+.ce-download-btn:hover {
+  background: #f0b25a;
+}
+
+.ce-done-btn {
+  background: #5aa84a;
+  border-color: #5aa84a;
+  color: #fff;
+  font-weight: 600;
+}
+
+.ce-done-btn:hover {
+  background: #66bd54;
+}
+
+/* Feed de eventos: toasts individuais + histórico completo */
+
+#toast-container {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  z-index: 3300;
+  pointer-events: none;
+}
+
+.toast {
+  /* #toast-container inteiro tem "pointer-events: none" (não deve atrapalhar
+     cliques na grade por baixo) — reativado aqui pra dar pra passar o
+     cursor por cima e pausar o sumiço sozinho (ver _showToast,
+     notifications.js). */
+  pointer-events: auto;
+  background: rgba(40, 40, 40, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid #e8a33d;
+  border-radius: 4px;
+  padding: 10px 14px;
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 13px;
+  max-width: 320px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast.hide {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+/* Trecho de "caminho" dentro de uma notificação (ex.: "Configurações →
+   'Otimização automática por FPS baixo'") — marcado com [[assim]] na
+   mensagem (ver _renderNotificationMessageHtml, notifications.js),
+   destacado num tom suave à parte do resto do texto, tanto no toast quanto
+   na linha correspondente do histórico (.nh-message), pra ficar fácil
+   identificar rapidamente ONDE ir mudar aquilo. */
+.toast-path {
+  color: #e8a33d;
+  background: rgba(232, 163, 61, 0.12);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+/* Botão de atalho opcional num toast/linha de histórico (ex.: "Ativar
+   agora", na notificação da suboção "apenas apresentar a notificação" da
+   otimização automática por FPS baixo — ver notify()/_buildActionButton,
+   notifications.js). Fica com o mesmo ícone da opção correspondente, como
+   se fizesse parte do caminho [[...]] mostrado logo acima na mensagem. */
+.toast.has-action {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nh-row.has-action {
+  flex-wrap: wrap;
+}
+
+.toast-action-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(232, 163, 61, 0.16);
+  border: 1px solid rgba(232, 163, 61, 0.5);
+  color: #e8a33d;
+  border-radius: 4px;
+  padding: 4px 9px;
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.toast-action-btn:hover {
+  background: rgba(232, 163, 61, 0.28);
+}
+
+.toast-action-btn:disabled,
+.toast-action-btn.done {
+  cursor: default;
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #aaa;
+}
+
+.toast-action-btn-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Seções recolhíveis/reordenáveis das Configurações (ver
+   _makeSectionsCollapsible, settings.js) — cabeçalho vira clicável (recolhe/
+   expande) e arrastável (reordena, lembrado via ui-prefs.js). */
+.settings-section-header-collapsible {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.settings-section-chevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+  font-size: 0.9em;
+}
+
+.settings-section-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.settings-section-body.collapsed {
+  display: none;
+}
+
+/* "cell": header + wrapper de uma seção, como uma célula só (ver
+   makeGhostReorderable, toolbar.js) — pedido do usuário: "faça o flip ser
+   como na barra lateral. Só que em vez de ser uma grade 2 x vários é uma
+   grade 1 x vários" (1 coluna: cada célula ocupa a largura toda, empilhada). */
+.settings-section-cell {
+  display: block;
+  width: 100%;
+}
+
+/* Fantasma (position: fixed, segue o cursor) enquanto uma seção está sendo
+   arrastada — mesmo espírito visual de ".tool-btn-ghost" (toolbar.js). */
+.settings-section-cell-ghost {
+  opacity: 0.95;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  cursor: grabbing;
+}
+
+/* Lugar reservado na pilha enquanto a seção de verdade está "flutuando" —
+   mesmo espírito de ".tool-btn-placeholder" (toolbar.js). */
+.settings-section-cell-placeholder {
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+/* Faixa de botões 30x30, um por opção da seção (pedido do usuário: "Entre o
+   título da seção e a linha azul horizontal, coloque como botões 30x30 todas
+   as opções dessa seção") — ver _buildSectionIconStrip/_makeSectionsCollapsible,
+   settings.js. Clicar num botão rola até a linha correspondente e a destaca. */
+.settings-section-icon-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.settings-section-icon-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(127, 211, 249, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.settings-section-icon-btn:hover {
+  background: rgba(127, 211, 249, 0.18);
+  border-color: rgba(127, 211, 249, 0.7);
+  transform: translateY(-1px);
+}
+
+.settings-section-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Cabeçalho de SUBGRUPO (ver _appendSubgroupHeader, settings.js) — mais
+   discreto que ".form-dialog-section-header" (seções inteiras, recolhíveis/
+   reordenáveis): agrupa visualmente opções relacionadas dentro de uma mesma
+   seção grande (ex.: "Desempenho", "Desempenho avançado"), sem virar uma
+   seção própria. Pedido do usuário: "organizar todas as opções de acordo com
+   sua função (grupos e subgrupos)". */
+.form-dialog-subgroup-header {
+  margin-top: 10px;
+  margin-bottom: 3px;
+  /* Cor já um pouco "apagada" resolvida diretamente na cor sólida (não via
+     "opacity: 0.85", removido) — pedido do usuário: "alguns textos se movem
+     mais rápido que outros" durante o redesenho/rolagem das Configurações.
+     Mesmo motivo já documentado em ".form-dialog-section-header" (ver
+     settings.js/_appendSectionHeader): "opacity < 1" força o navegador a
+     compor este elemento numa camada de GPU separada do resto do conteúdo,
+     e camadas compostas separadamente podem ficar um quadro atrás durante
+     rolagem/redesenho rápidos — um efeito visual de composição, nada a ver
+     com JS/scroll de verdade. Mesmo visual "meio apagado" alcançado só pela
+     cor, sem nenhum custo de composição extra.
+     */
+  color: #9aa7ae;
+  font-size: 0.72em;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-dialog-subgroup-header:first-child {
+  margin-top: 0;
+}
+
+/* Alça de arrastar de cada seção das Configurações — "o gradeado de pontos
+   para mover fica à direita e no topo" (pedido do usuário, estilo Blender):
+   fica no FIM do cabeçalho (empurrada pelo "margin-left: auto" — o
+   cabeçalho já é "display: flex", ver ".settings-section-header-
+   collapsible", acima), mesmo desenho pontilhado já usado em
+   ".hud-move-handle"/".fp-move-handle" (padrão visual comum ao projeto
+   inteiro para "isto se arrasta"). Só ELA inicia o arrasto da seção — ver
+   _makeSectionsCollapsible, settings.js — clicar no resto do cabeçalho só
+   recolhe/expande. */
+.settings-section-drag-handle {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  cursor: move;
+  background-image: radial-gradient(circle, #7fd3f9 1.1px, transparent 1.3px);
+  background-size: 4px 4px;
+  background-position: 0 0;
+  background-repeat: repeat;
+  border-radius: 2px;
+  opacity: 0.7;
+}
+
+.settings-section-drag-handle:hover {
+  opacity: 1;
+}
+
+/* Painel do minimapa (ver minimap.js) — pedido do usuário: "deve iniciar
+   logo abaixo do painel de depuração (à direita da tela)" — antes nascia
+   no canto INFERIOR ESQUERDO; agora começa colado no mesmo lado direito do
+   painel de depuração de desempenho (".hud-perfdebug-panel", right: 10px/
+   top: 10px, mesma coluna), um pouco abaixo dele (280px é uma aproximação
+   segura pro tamanho típico do painel de depuração com poucas linhas —
+   como qualquer painel deste app, continua arrastável livremente depois,
+   isto é só a posição INICIAL). */
+#minimap-panel {
+  position: fixed;
+  right: 10px;
+  top: 280px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(20, 20, 20, 0.85);
+  /* Painel inteiro captura clique/arrasto agora (era "pointer-events: none")
+     — mesma correção do HUD/painel de depuração (task #255). */
+  pointer-events: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Barra de título do minimapa — reaproveita ".panel-titlebar" (ver acima),
+   mas sem a margem negativa (o painel do minimapa não tem padding próprio
+   para compensar). */
+.minimap-titlebar {
+  cursor: move;
+  margin: 0;
+  border-radius: 0;
+}
+
+/* Depurador de circuito (ver circuit-debugger.js). */
+.circuit-debugger-panel {
+  max-width: 620px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.circuit-debugger-ask-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.circuit-debugger-ask-input {
+  flex: 1;
+  padding: 6px 8px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #eee;
+  font-size: 13px;
+}
+
+.circuit-debugger-results {
+  margin-bottom: 10px;
+}
+
+.circuit-debugger-block {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.circuit-debugger-block.problema {
+  border-color: rgba(255, 138, 128, 0.55);
+}
+
+.circuit-debugger-block-title {
+  font-weight: 600;
+  color: #e8a33d;
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+button.circuit-debugger-block-title {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.circuit-debugger-block-title:hover {
+  text-decoration: underline;
+}
+
+.circuit-debugger-vazio {
+  color: #bbb;
+  font-size: 12px;
+  margin: 4px 0;
+}
+
+.circuit-debugger-block ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #ddd;
+}
+
+.circuit-debugger-auto-section {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 8px;
+}
+
+.circuit-debugger-auto-title {
+  font-size: 12px;
+  color: #7fd3f9;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* Modos de visualização: placa/3D/diagrama de blocos (ver view-modes.js). */
+.vm-mode-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 1500;
+  display: flex;
+  gap: 4px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.vm-mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #ccc;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 10px;
+}
+
+.vm-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.vm-mode-btn-active {
+  background: rgba(232, 163, 61, 0.25);
+  color: #e8a33d;
+}
+
+.vm-mode-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.vm-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1400;
+  background: #101014;
+}
+
+.vm-canvas {
+  /* "top" real é definido via JS (canvas.style.top, ver resize() em
+     view-modes.js), medindo a altura de verdade do cabeçalho — este 44px
+     aqui é só um valor de fallback antes do primeiro resize() rodar. */
+  position: absolute;
+  top: 44px;
+  left: 0;
+  cursor: grab;
+}
+
+.vm-overlay-header {
+  position: fixed;
+  /* Logo ABAIXO da faixa fixa do topo (#app-header, onde moram HUD/DBG/MAPA/
+     DBGC) — v0.191: com "top: 0" os botões deste cabeçalho ficavam embaixo
+     dessa faixa (pedido do usuário). O canvas acompanha via resize(),
+     view-modes.js, que agora mede o "bottom" real deste cabeçalho. */
+  top: var(--app-header-h, 30px);
+  left: 0;
+  right: 0;
+  /* 2001 (não mais 1401) — pedido do usuário: "no diagrama de blocos, os
+     botões ficaram atrás dos botões da simulação (HUD, DBG, MAPA e DBGC)".
+     ".panel-icon-bar" (a barra com esses 4 ícones, ver style.css mais
+     abaixo) usa z-index 2000 — o cabeçalho de QUALQUER modo de visualização
+     (Placa/3D/Blocos) precisa ficar por CIMA dela, senão a barra de ícones
+     do HUD cobre a barra de ferramentas própria do modo (ex.: .vm-blocks-tools). */
+  z-index: 2001;
+  display: flex;
+  align-items: center;
+  /* "flex-wrap: wrap" — correção do bug relatado pelo usuário ("o botão
+     'Alternar sólido/malha' acabou por ficar em baixo da barra
+     superior"): título + dica + botão cabiam numa linha só só em telas
+     largas; numa janela mais estreita, em vez de espremer tudo (ou
+     transbordar escondido), agora quebra pra uma 2ª linha DENTRO do
+     próprio cabeçalho — e o canvas (ver resize(), view-modes.js) sempre
+     começa exatamente onde o cabeçalho de verdade termina, não importa
+     quantas linhas ele ocupe. */
+  flex-wrap: wrap;
+  row-gap: 6px;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(20, 20, 20, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.vm-overlay-title {
+  font-weight: 600;
+  color: #e8a33d;
+}
+
+.vm-overlay-hint {
+  color: #888;
+  font-size: 12px;
+  margin-right: auto;
+}
+
+/* Ferramentas habilitadas no Diagrama de blocos (ver openViewModeOverlay,
+   view-modes.js) — mãozinha/selecionar/mover/desfazer/refazer/histórico/
+   configurações/ativar simulação, único conjunto de ferramentas exposto
+   dentro deste overlay (pedido do usuário). */
+.vm-blocks-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.vm-blocks-tool-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vm-blocks-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.vm-blocks-tool-btn-active {
+  background: rgba(79, 195, 247, 0.28);
+}
+
+/* Perfil de funções (ver function-profile.js). */
+.function-profile-panel {
+  max-width: 620px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.function-profile-warning {
+  background: rgba(232, 163, 61, 0.12);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+  border-radius: 4px;
+  padding: 8px 10px;
+  color: #e8a33d;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.function-profile-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.function-profile-group {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+
+.function-profile-group summary {
+  cursor: pointer;
+  color: #7fd3f9;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.function-profile-fn-list {
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.function-profile-fn-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.function-profile-fn-name {
+  font-family: monospace;
+  color: #ddd;
+}
+
+.function-profile-badge {
+  flex-shrink: 0;
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.function-profile-badge-measured {
+  background: rgba(129, 199, 132, 0.2);
+  color: #81c784;
+}
+
+.function-profile-badge-unmeasured {
+  background: rgba(255, 255, 255, 0.06);
+  color: #888;
+}
+
+/* Montagem de slides reutilizáveis (ver slide-builder.js). */
+.slide-builder-panel {
+  max-width: 640px;
+  max-height: 82vh;
+  overflow-y: auto;
+}
+
+.slide-builder-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.slide-builder-name-row label {
+  font-size: 12px;
+  color: #aaa;
+  white-space: nowrap;
+}
+
+.slide-builder-name-input {
+  flex: 1;
+  padding: 5px 8px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #eee;
+  font-size: 13px;
+}
+
+.slide-builder-track {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.slide-builder-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 6px 8px;
+  cursor: grab;
+}
+
+.slide-builder-card-num {
+  font-size: 12px;
+  color: #7fd3f9;
+  font-weight: 600;
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.slide-builder-card-caption {
+  flex: 1;
+  padding: 5px 8px;
+  background: #1a1a1a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  color: #eee;
+  font-size: 12px;
+}
+
+.slide-builder-card-buttons {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.slide-builder-empty {
+  color: #888;
+  font-size: 12px;
+  padding: 10px 0;
+}
+
+.slide-builder-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+}
+
+/* Barra de reprodução da sequência de slides — filhos diretos do <body>,
+   mesmo motivo do cabeçalho da apresentação de roteiro fixo (ver
+   ".pp-header", mais abaixo): fica sempre acima da barra lateral de
+   verdade. */
+.slide-player-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2010;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: rgba(20, 20, 20, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.slide-player-title {
+  font-weight: 600;
+  color: #e8a33d;
+}
+
+.slide-player-counter {
+  color: #aaa;
+  font-size: 12px;
+  margin-right: auto;
+}
+
+.slide-player-caption-box {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2010;
+  max-width: 70vw;
+  background: rgba(20, 20, 20, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 10px 18px;
+  color: #eee;
+  font-size: 14px;
+  text-align: center;
+}
+
+/* Mini-editor de fios do barramento (ver bus-editor.js). */
+.bus-editor-panel {
+  max-width: 720px;
+}
+
+/* "Mapinha" do barramento (ver openBusMiniEditorDialog/_busMapinhaRender,
+   bus-editor.js) — pedido do usuário: "o minimapa representativo do
+   barramento... é como se fosse uma grade em tamanho reduzido: dá para
+   mover, selecionar, etc... não é 'flash cards'" — substitui os antigos
+   cartões (".bus-editor-track"/".bus-editor-card", ainda definidos acima só
+   por segurança/histórico, mas não usados mais por este diálogo) por um
+   canvas de verdade: uma linha por fio membro, com um terminal em cada
+   ponta e o rótulo do fio no meio, arrastável (pan) e com zoom (roda do
+   mouse), igual à referência enviada pelo usuário. */
+.bus-editor-mapinha-wrap {
+  margin-bottom: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bus-editor-mapinha {
+  display: block;
+  width: 100%;
+  height: 220px;
+  background: #1a1a1a;
+  cursor: grab;
+}
+
+.bus-editor-mapinha:active {
+  cursor: grabbing;
+}
+
+.bus-editor-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 6px 2px 10px;
+  margin-bottom: 8px;
+  /* "É como se fosse uma mini grade de simulação (com a grade de pontos e
+     poder movê-la)" — pedido do usuário: fundo pontilhado, mesmo padrão
+     visual do resto do app, e cursor de "mover" no vazio (arrastar aqui
+     rola a faixa — ver bus-editor.js). */
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  cursor: grab;
+  border-radius: 4px;
+}
+
+.bus-editor-track:active {
+  cursor: grabbing;
+}
+
+/* Terminal no rodapé de cada cartão (ver bus-editor.js) — representa aonde
+   está a outra extremidade DE VERDADE do fio na grade de simulação; clicar
+   move a câmera real até lá, com um movimento suave. Anel (não um círculo
+   preenchido) pra ficar visualmente distinto dos terminais fictícios do
+   meio do cartão (".bus-editor-fake-terminal"). */
+.bus-editor-card-footer-terminal {
+  width: 14px;
+  height: 14px;
+  margin: 6px auto 2px;
+  border: 2px solid #4fc3f7;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.bus-editor-card-footer-terminal:hover {
+  background: rgba(79, 195, 247, 0.3);
+  transform: scale(1.15);
+}
+
+.bus-editor-card {
+  flex: 0 0 auto;
+  width: 150px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 5px;
+  padding: 8px;
+  cursor: grab;
+}
+
+.bus-editor-card-pending-remove {
+  border-color: rgba(229, 115, 115, 0.7);
+  background: rgba(229, 115, 115, 0.12);
+}
+
+.bus-editor-card-pending-add {
+  border-color: rgba(129, 199, 132, 0.7);
+  background: rgba(129, 199, 132, 0.12);
+}
+
+.bus-editor-card-name {
+  font-size: 12px;
+  color: #eee;
+  font-weight: 600;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bus-editor-card-rep {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.bus-editor-fake-terminal {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4fc3f7;
+  flex-shrink: 0;
+}
+
+.bus-editor-fake-wire {
+  height: 2px;
+  flex: 1;
+  background: #e8a33d;
+  margin: 0 3px;
+}
+
+.bus-editor-card-status {
+  font-size: 10px;
+  color: #ccc;
+  min-height: 12px;
+  margin-bottom: 4px;
+}
+
+.bus-editor-card-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bus-editor-card-buttons .choice-dialog-btn {
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.bus-editor-empty {
+  color: #888;
+  font-size: 12px;
+  padding: 10px;
+}
+
+.bus-editor-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.bus-editor-add-select {
+  flex: 1;
+}
+
+.bus-editor-add-none {
+  color: #888;
+  font-size: 12px;
+}
+
+/* Tabela de resultados do benchmark "desenho direto vs minibuffer" (ver
+   benchmark.js) — mostrada dentro de um .choice-dialog-message normal, só
+   estilizada para caber uma tabela em vez de texto corrido. */
+.benchmark-dialog-panel {
+  max-width: 640px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.benchmark-results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #ddd;
+}
+
+.benchmark-results-table th,
+.benchmark-results-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: left;
+}
+
+.benchmark-results-table th {
+  color: #e8a33d;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  background: #232323;
+}
+
+#notification-history {
+  position: fixed;
+  top: 0;
+  right: -320px;
+  width: 300px;
+  height: 100%;
+  background: #232323;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  transition: right 0.25s ease;
+  z-index: 2950;
+}
+
+#notification-history.open {
+  right: 0;
+}
+
+.nh-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nh-close-btn {
+  /* "appearance: none" (pedido do usuário: "o x das janelas está com
+     desenho padrão") — sem isto, alguns navegadores/plataformas ainda
+     desenham um resquício do "chrome" nativo de <button> (relevo/moldura)
+     por cima do background/border customizados acima, principalmente com
+     zoom do sistema operacional diferente de 100%. Mesmo ajuste replicado
+     em todo botão de fechar "×" do projeto (ver .ce-close-btn,
+     .ce-panel-close-btn, .cse-close-btn, .pp-close-btn, abaixo). */
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  border: none;
+  color: #ccc;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.nh-close-btn:hover {
+  color: #fff;
+}
+
+.nh-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.nh-row {
+  display: flex;
+  gap: 8px;
+  padding: 6px 14px;
+  font-family: sans-serif;
+  font-size: 12px;
+  color: #ccc;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.nh-time {
+  color: #888;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.nh-message {
+  color: #eee;
+}
+
+/* Diálogo de escolha (ex.: componente já carregado) */
+
+.choice-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Pergunta ou formulário aberto por outra janela (segundo editor, editor de
+     componentes, Configurações...) tem de aparecer por cima dela — por isso
+     acima de todas; só avisos e o arrastar-e-soltar ficam mais altos. */
+  z-index: 3200;
+}
+
+/*
+ * Janela de Configurações especificamente (ver openSettingsDialog,
+ * settings.js) — pedido do usuário: deve aparecer NA FRENTE das barras
+ * lateral/inferior/superior (#toolbar e afins), mesmo que alguma delas
+ * tenha ganhado um z-index elevado por algum outro motivo (ex.: barra
+ * lateral forçada a 2001 durante a apresentação — ver presenter.js). Um
+ * z-index bem acima do maior já usado no projeto (2020, ".pp-header"/
+ * ".pp-caption-box") garante isso sem precisar tocar no z-index de mais
+ * nada.
+ */
+.settings-dialog-overlay {
+  z-index: 3000;
+}
+
+/* Áreas para soltar um arquivo arrastado do computador (ver soltar-arquivo.js) — por cima de tudo. */
+.soltar-arquivo {
+  position: fixed;
+  inset: 0;
+  z-index: 3500;
+  display: flex;
+  gap: 24px;
+  padding: 48px;
+  background: rgba(10, 12, 16, 0.78);
+  font-family: sans-serif;
+}
+
+.soltar-arquivo-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+  color: #ddd;
+  text-align: center;
+}
+
+.soltar-arquivo-area b {
+  font-size: 22px;
+}
+
+.soltar-arquivo-area span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.soltar-arquivo-area.sob {
+  border-color: #e8a33d;
+  background: rgba(232, 163, 61, 0.14);
+  color: #fff;
+}
+
+.soltar-arquivo-area * {
+  pointer-events: none;
+}
+
+/* Menu de botão direito (contextmenu) próprio — ver showContextMenu, dialog.js */
+
+.ctx-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3150;
+  /* transparente, sem escurecer nada por trás — diferente dos diálogos
+     modais acima; só existe para capturar o clique/scroll "fora do menu"
+     e fechar sozinho. */
+  background: transparent;
+}
+
+.ctx-menu {
+  position: fixed;
+  min-width: 170px;
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 5px;
+  padding: 4px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+.ctx-menu-item {
+  background: transparent;
+  border: none;
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 13px;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  /* "display:flex" para acomodar o ícone opcional (ver ".ctx-menu-item-icon",
+     logo abaixo, e "item.icon" em showContextMenu, dialog.js) sem afetar em
+     nada os itens só-texto de sempre — um único <span> filho alinha igual a
+     um botão comum. */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctx-menu-item:hover:not(:disabled) {
+  background: rgba(232, 163, 61, 0.2);
+}
+
+.ctx-menu-item:disabled {
+  color: rgba(255, 255, 255, 0.3);
+  cursor: default;
+}
+
+/* Ícone à esquerda do texto de um item de menu (task: seletor de "Desenho"
+   do barramento com ícone — ver makeIconPicker, bus-editor.js). */
+.ctx-menu-item-icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 14px;
+}
+
+.ctx-menu-item-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ctx-menu-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.choice-dialog-panel {
+  background: #2a2a2a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 16px;
+  max-width: 340px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  font-family: sans-serif;
+}
+
+/* Janela de Configurações (ver settings.js): ganhou bastante campos novos
+   (opções de desempenho) e passou a estourar a altura da tela em monitores
+   menores, sem nenhuma barra de rolagem — título e botões (Cancelar/Salvar)
+   ficam sempre visíveis (fora da parte que rola), só a lista de campos
+   (".settings-dialog-fields-scroll") rola por dentro. */
+.settings-dialog-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
+
+.settings-dialog-fields-scroll {
+  overflow-y: auto;
+  /* Margem negativa "come" boa parte do padding de 16px do painel
+     (.choice-dialog-panel) por fora, aproximando a barra de rolagem da
+     borda de verdade do painel, em vez de ficar flutuando no meio do
+     espaço em branco; o padding-right menor que segue devolve só uma
+     folga pequena pro texto não ficar colado na barra. */
+  margin-right: -12px;
+  padding-right: 8px;
+  min-height: 0;
+}
+
+/* Explicação do perfil de desempenho escolhido (ver PERFORMANCE_PRESETS/
+   openSettingsDialog, settings.js) — atualizada ao trocar o <select>. */
+.settings-preset-explain {
+  color: #aaa;
+  font-size: 0.82em;
+  line-height: 1.4;
+  margin: -4px 0 4px;
+}
+
+/* Campos individuais de desempenho (corte por visibilidade, LOD, etc.) — só
+   visíveis com o perfil "Personalizado" escolhido (ver updatePresetUi,
+   settings.js); esta classe garante que eles continuem empilhados com o
+   mesmo respiro do resto do formulário quando reaparecem. */
+.settings-custom-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-dialog-title {
+  color: #eee;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.choice-dialog-message {
+  color: #ccc;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.choice-dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ce-changelog-link-btn {
+  margin: 4px 0 14px;
+  width: 100%;
+  text-align: center;
+}
+
+.ce-changelog-panel {
+  max-width: 620px;
+}
+
+.ce-changelog-list {
+  max-height: 66vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding-right: 4px;
+}
+
+.ce-changelog-version {
+  color: #9c9cff;
+  font-weight: bold;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.ce-changelog-version:first-child {
+  margin-top: 0;
+}
+
+.ce-changelog-items {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+
+.ce-changelog-items li {
+  color: #ddd;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+/* Janela "Sobre a simulação" (ver simulation-info.js) — reaproveita as
+   classes de changelog.js (mesmo painel/lista roláveis), só um pouco mais
+   larga (texto corrido, não uma lista curta de itens) e com parágrafos em
+   vez de <li>. */
+.ce-sim-info-panel {
+  max-width: 480px;
+}
+
+.ce-sim-info-list {
+  max-height: 60vh;
+}
+
+.ce-sim-info-title {
+  margin-top: 14px;
+}
+
+.ce-sim-info-title:first-child {
+  margin-top: 0;
+}
+
+.ce-sim-info-paragraph {
+  color: #ccc;
+  font-size: 12.5px;
+  line-height: 1.55;
+  margin: 6px 0 0;
+}
+
+.ce-history-panel {
+  max-width: 420px;
+}
+
+.ce-history-list {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ce-history-item {
+  color: #ddd;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 6px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 1px solid transparent;
+}
+
+.ce-history-item:hover {
+  background: #3a3a3a;
+}
+
+/* Janela "Componentes" (catálogo com habilitar/desabilitar na barra lateral — ver showComponentCatalogDialog, main.js) */
+
+.cc-panel {
+  max-width: 420px;
+}
+
+.cc-list {
+  max-height: 60vh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  /* Mesma ideia de .settings-dialog-fields-scroll, acima: aproxima a barra
+     de rolagem da borda de verdade do painel (.choice-dialog-panel, 16px de
+     padding), em vez de deixá-la flutuando no meio do espaço em branco. */
+  margin-right: -12px;
+  padding-right: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.cc-row:hover {
+  background: #3a3a3a;
+}
+
+.cc-row-preview {
+  flex: none;
+  background: #1e1e1e;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cc-row-name {
+  flex: 1;
+  color: #ddd;
+  font-size: 13px;
+}
+
+.cc-row-checkbox {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+/* Botão "Editar valores padrão" (ver openEditComponentDefaultsDialog,
+   main.js) — só em componentes com um ajuste global de fábrica editável em
+   bloco (Resistor/Diodo/Relé). Dentro da mesma linha (<label>) do checkbox
+   de habilitar/desabilitar; o listener de clique já chama stopPropagation
+   pra não alternar o checkbox junto. */
+.cc-row-edit-defaults-btn {
+  flex: none;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ccc;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cc-row-edit-defaults-btn:hover {
+  background: rgba(232, 163, 61, 0.15);
+  border-color: #e8a33d;
+  color: #fff;
+}
+
+/* Ação já desfeita (depois do ponto atual) — "escurecida", mas continua na
+   lista e clicável, para poder refazer até ela de novo. */
+.ce-history-item-future {
+  color: #777;
+}
+
+.ce-history-item-current {
+  border-color: #e8a33d;
+  background: rgba(232, 163, 61, 0.12);
+  font-weight: bold;
+}
+
+.choice-dialog-btn {
+  background: #3a3a3a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+  color: #eee;
+  font-size: 13px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.choice-dialog-btn:hover {
+  background: #454545;
+}
+
+.choice-dialog-btn.primary {
+  background: #e8a33d;
+  border-color: #e8a33d;
+  color: #1e1e1e;
+  font-weight: 600;
+}
+
+.choice-dialog-btn.primary:hover {
+  background: #f0b25a;
+}
+
+.form-dialog-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+/* Formulário com muitos campos (showFormDialog): nunca passa da altura da
+   tela — só os campos rolam; título e botões ficam sempre à vista. */
+.form-dialog-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 24px);
+  box-sizing: border-box;
+}
+
+.form-dialog-panel > .form-dialog-fields {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.form-dialog-panel > .form-dialog-fields > .form-dialog-row {
+  flex-shrink: 0;
+}
+
+.form-dialog-preview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+/* Aviso opcional em showFormDialog (ver "message", dialog.js) — usado, por
+   exemplo, para deixar claro que um formulário edita o valor de FÁBRICA de
+   um componente (afeta todas as instâncias), não uma instância isolada. */
+.form-dialog-message {
+  background: rgba(232, 163, 61, 0.12);
+  border: 1px solid rgba(232, 163, 61, 0.4);
+  border-radius: 4px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  color: #e8a33d;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.ce-piece-preview-canvas {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+.ce-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ce-preview-icon-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ce-preview-icon-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ce-preview-icon-row svg {
+  width: 40px;
+  height: 40px;
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 4px;
+  box-sizing: content-box;
+}
+
+/* Canvas do desenho em tamanho real (ver _buildComponentIconCanvas,
+   component-editor.js) — ao contrário do <svg> acima (fixado em 40x40,
+   encolhendo/ampliando para caber), este NÃO tem width/height forçados:
+   aparece do tamanho de verdade (1 unidade = 1px), só limitado para não
+   estourar o diálogo em componentes bem grandes. */
+.ce-preview-icon-row .ce-preview-icon-canvas {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+  padding: 4px;
+  box-sizing: content-box;
+  max-width: 260px;
+  max-height: 180px;
+}
+
+.form-dialog-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 4px;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Pequeno recuo para linhas que são SUBOPÇÃO de outra logo acima (ex.:
+   "Apenas apresentar a notificação", suboção de "Ativar otimizações
+   automaticamente com FPS baixo", settings.js) — deixa a relação visualmente
+   clara sem precisar de texto extra. */
+.form-dialog-row-indented {
+  padding-left: 18px;
+  border-left: 2px solid rgba(255, 255, 255, 0.08);
+  margin-left: 2px;
+}
+
+/* Destaque temporário de UMA linha específica do formulário (ver
+   openSettingsDialog/"highlightKey", settings.js) — usado quando a janela é
+   aberta por um atalho que já aponta pra uma opção entre várias (ex.: clicar
+   no ícone "pixelizado" do HUD). Pulsa um par de vezes e depois desaparece
+   sozinho (removido por setTimeout em JS), sem precisar de interação. */
+.form-dialog-row-highlight {
+  animation: form-dialog-row-pulse 1.3s ease-in-out 2;
+  background: rgba(232, 163, 61, 0.14);
+  box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.6);
+}
+
+@keyframes form-dialog-row-pulse {
+  0%, 100% {
+    background: rgba(232, 163, 61, 0.14);
+    box-shadow: 0 0 0 1px rgba(232, 163, 61, 0.6);
+  }
+  50% {
+    background: rgba(232, 163, 61, 0.32);
+    box-shadow: 0 0 0 2px rgba(232, 163, 61, 0.9);
+  }
+}
+
+/* Erro de um campo ("valida", showFormDialog/dialog.js), logo embaixo dele. */
+.form-dialog-row[data-erro]::after {
+  content: attr(data-erro);
+  color: #ff8a80;
+  font-size: 12px;
+}
+
+.form-dialog-row[data-erro] .form-dialog-input {
+  border-color: #ff5252;
+}
+
+.form-dialog-label {
+  color: #aaa;
+  font-size: 12px;
+}
+
+/* Ícone opcional ao lado do rótulo de uma linha do formulário (ver
+   _appendYesNoRow, settings.js — ex.: o ícone "pixelizado" ao lado de
+   "Desabilitar antialiasing", o mesmo mostrado no HUD enquanto ligada). */
+.form-dialog-label-icon {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+
+.form-dialog-row-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Envolve um <select> e o "visto" de sucesso (ver .form-dialog-ok-mark,
+   abaixo) lado a lado, MESMA linha — usado por "Execução da lógica por
+   componente" (settings.js): o "visto" fica à ESQUERDA do select (pedido do
+   usuário), por isso vem primeiro no DOM dentro deste wrapper. */
+.form-dialog-select-with-mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-dialog-select-with-mark .form-dialog-input {
+  flex: 1;
+}
+
+/* "Visto" verde de sucesso (ver flashCodegenOkMark, settings.js) — some
+   sozinho depois de alguns segundos (setTimeout em JS, não CSS), só uma
+   confirmação rápida e discreta de que o teste de "new Function" passou.
+   Verde bem vivo (não o verde "musgo" mais discreto usado em outros lugares
+   do app, ex.: ".hud-perfdebug-drag-handle:hover" antigo) — pedido do
+   usuário, pra chamar atenção mesmo pelo canto do olho. */
+.form-dialog-ok-mark {
+  color: #4caf50;
+  font-weight: bold;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.form-dialog-row-checkbox .form-dialog-input {
+  width: auto;
+  padding: 0;
+}
+
+.form-dialog-input {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  font-family: sans-serif;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.form-dialog-input:disabled {
+  /* Cor sólida diretamente (não mais "opacity: 0.45") — mesmo motivo do
+     ".form-dialog-subgroup-header"/".form-dialog-section-header", acima:
+     um perfil de desempenho pronto desabilita várias linhas de uma vez,
+     cada "opacity < 1" virando uma camada de GPU composta à parte, que
+     podia ficar um quadro atrás durante rolagem rápida da lista inteira —
+     pedido do usuário: "alguns textos se movem mais rápido que outros".
+     Mesmo visual "apagado" só com cores sólidas, sem custo de composição. */
+  background: #171717;
+  color: #7a7a7a;
+  border-color: rgba(255, 255, 255, 0.08);
+  cursor: not-allowed;
+}
+
+/* "Modo simplificado" de exibição das opções (ver
+   _applySimplifiedOptionsMode, settings.js) — pedido do usuário: em vez de
+   "rótulo em cima / campo embaixo" (o ".form-dialog-row" de sempre,
+   "flex-direction: column"), cada linha vira uma única linha horizontal
+   (rótulo à esquerda, campo compacto à direita) — para as opções sim/não,
+   o campo é um checkbox de verdade (".form-dialog-simplified-checkbox");
+   para as demais (múltiplas opções, número, cor), o <select>/input de
+   sempre continua, só que lado a lado com o rótulo em vez de embaixo. */
+.settings-simplified-mode .form-dialog-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-simplified-mode .form-dialog-row .form-dialog-input {
+  margin-left: auto;
+  max-width: 170px;
+  flex-shrink: 0;
+}
+
+/* Linha sim/não com checkbox injetado — esconde o <select> de verdade por
+   trás (continua no DOM, só invisível — ver comentário em
+   _applySimplifiedOptionsMode, settings.js, sobre por que ele precisa
+   continuar existindo). */
+.settings-simplified-mode .form-dialog-simplified-checkbox-row select {
+  display: none;
+}
+
+.form-dialog-simplified-checkbox {
+  /* Escondido por padrão — só aparece dentro do modo simplificado (pedido
+     do usuário: "quando não estiver no modo simplificado, o checkbox não
+     deve aparecer... o checkbox serve para substituir a seleção 'sim' e
+     'não'"). Fora do modo simplificado, o <select> de sempre volta a
+     aparecer sozinho (ver ".settings-simplified-checkbox-row select",
+     acima, que só esconde o select QUANDO ".settings-simplified-mode"
+     também está presente no ancestral). */
+  display: none;
+  order: -1;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-left: 0;
+  cursor: pointer;
+  accent-color: #4fc3f7;
+}
+
+.settings-simplified-mode .form-dialog-simplified-checkbox {
+  display: inline-block;
+}
+
+.settings-simplified-mode .form-dialog-simplified-checkbox-row .form-dialog-label {
+  margin-left: 0;
+}
+
+/* Botão de atalho no topo da aba "Opções" para ligar/desligar o modo
+   simplificado — mesmo estilo de botão pequeno já usado no HUD (ex.: o
+   "Pausar/Retomar a simulação", ver ".hud-pause-btn", acima), pedido pelo
+   usuário como referência de visual. Já vem MARCADO (texto com "☑") ao
+   abrir, porque o modo simplificado é ligado por padrão. */
+.settings-simplified-toggle-row {
+  margin-bottom: 8px;
+}
+
+.settings-simplified-toggle-btn {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+}
+
+.settings-simplified-toggle-btn-active {
+  border-color: #4fc3f7;
+  color: #4fc3f7;
+}
+
+.form-dialog-static {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+  color: #ddd;
+  font-family: sans-serif;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+/*
+ * "Segundo editor" de um componente montado (ver openCompositeSubEditor,
+ * composite-component.js) — painel de tela cheia flutuando por cima de tudo
+ * (grade principal + barra lateral + HUD), com sua PRÓPRIA grade/câmera/
+ * barra de ferramentas. z-index bem alto (acima de diálogos flutuantes
+ * comuns, 1000, para não ficar embaixo do menu de contexto nem de nenhum
+ * diálogo que porventura já estivesse aberto).
+ */
+.cse-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #1e1e1e;
+}
+
+.cse-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: #1e1e1e;
+}
+
+.cse-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2002;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(30, 30, 30, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: sans-serif;
+  font-size: 13px;
+  color: #eee;
+}
+
+.cse-title {
+  font-weight: 600;
+  color: #4fc3f7;
+}
+
+.cse-field {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cse-field input[type="text"] {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.cse-field input[type="number"] {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.cse-field select {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+.cse-checkbox {
+  gap: 6px;
+}
+
+.cse-hint {
+  color: #999;
+  font-size: 12px;
+  flex: 1 1 260px;
+}
+
+.cse-close-btn {
+  margin-left: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #2e7d32;
+  border: none;
+  border-radius: 3px;
+  color: #fff;
+  padding: 6px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cse-close-btn:hover {
+  background: #388e3c;
+}
+
+.cse-toolbar-host {
+  position: fixed;
+  top: 54px;
+  left: 0;
+  bottom: 0;
+  z-index: 2001;
+  pointer-events: none;
+}
+
+.cse-toolbar-host #cse-toolbar {
+  pointer-events: auto;
+}
+
+/* Mesma "caixa" visual do #toolbar principal (style.css, acima) — repetida
+   aqui porque aquela regra é específica do id "toolbar" (ver comentário em
+   Toolbar, toolbar.js, sobre por que um id diferente é necessário). */
+#cse-toolbar {
+  position: fixed;
+  top: 54px;
+  left: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px;
+  background: rgba(40, 40, 40, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* "Apresentador do projeto" (ver presenter.js) — mesmo tratamento visual do
+   overlay em tela cheia do segundo editor (.cse-*, acima), com seu próprio
+   prefixo "pp-" (Project Presenter) por ser um recurso completamente
+   independente (motor/câmera/overlay próprios, nunca abertos ao mesmo
+   tempo). */
+.pp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #1e1e1e;
+}
+
+.pp-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background: #1e1e1e;
+}
+
+.pp-header {
+  position: fixed;
+  top: 0;
+  /* Começa DEPOIS da barra lateral (#toolbar: left 10px + width 84px = 94px,
+     ver style.css acima + 10px de respiro), em vez de "left: 0" — pedido do
+     usuário: "nada fique por cima do outro". Um z-index mais alto (só
+     dentro da mesma região) ainda deixava a barra com o TOPO coberto pelo
+     fundo do cabeçalho (bug relatado de novo: "agora é a barra lateral que
+     ficou atrás") — a correção de verdade é as duas ÁREAS nunca se
+     sobreporem no layout, não brigar por z-index. */
+  left: 104px;
+  right: 0;
+  /* Filho DIRETO do <body> (ver presenter.js), não mais de ".pp-overlay" —
+     continua acima do z-index 2001 forçado na barra lateral (ver
+     openProjectPresentation, presenter.js) só como segurança extra (ex.:
+     tela bem estreita, onde o espaço calculado acima ainda não bastasse) —
+     a separação de layout acima já evita a sobreposição na maioria dos
+     casos. */
+  z-index: 2010;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(30, 30, 30, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pp-title {
+  font-weight: 600;
+  color: #4fc3f7;
+}
+
+.pp-step-counter {
+  color: #999;
+  font-size: 13px;
+}
+
+.pp-btn {
+  background: #333;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.pp-btn:hover {
+  background: #3d3d3d;
+}
+
+.pp-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.pp-close-btn {
+  margin-left: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #2e7d32;
+  border: none;
+}
+
+.pp-close-btn:hover {
+  background: #388e3c;
+}
+
+.pp-caption-box {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  /* Mesmo motivo do z-index de ".pp-header", acima: filho direto do
+     <body>, precisa ficar acima do z-index 2001 forçado na barra lateral. */
+  z-index: 2010;
+  max-width: min(720px, 86vw);
+  background: rgba(20, 20, 20, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 14px 20px;
+  color: #f0f0f0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Barra lateral de VERDADE durante a apresentação (ver openProjectPresentation,
+   presenter.js) — trazida por CIMA do overlay em tela cheia (.pp-overlay,
+   z-index 2000 < 2001 da barra) pra dar pra VER os botões destacando-se de
+   verdade (.pp-real-btn-active, aplicado pelo próprio flashButton). Fica
+   SEMPRE clicável (pedido do usuário) — nenhum "pointer-events: none" mais
+   aqui; ver o aviso correspondente nas Configurações (.settings-presenter-warning,
+   abaixo) recomendando começar a apresentação sem nenhum projeto em
+   andamento. */
+.pp-real-btn-active {
+  background: rgba(76, 175, 80, 0.45) !important;
+  box-shadow: 0 0 0 2px #8bc34a, 0 0 12px 2px rgba(139, 195, 74, 0.7);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* "Cursor" fictício da apresentação (ver moveCursorScreen/flashButton,
+   presenter.js) — desliza suavemente (transição no transform) até o botão
+   real destacado ou até o ponto da grade isolada onde uma peça está sendo
+   colocada/ligada. z-index acima até da barra lateral trazida pra frente
+   (2001), pra sempre aparecer por cima dela ao "clicar" num botão.
+   "pointer-events: none": puramente decorativo, nunca captura clique de
+   verdade (nem os da própria barra, que precisa continuar clicável por
+   baixo dele). */
+.pp-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2020;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 0.7, 0.32, 1), opacity 0.2s ease;
+  transform: translate(-9999px, -9999px);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.pp-cursor-icon {
+  display: block;
+  transform: translate(-4px, -3px);
+}
+
+/* Pequeno "pulso" (encolhe e volta) toda vez que o cursor chega num alvo
+   novo — simula visualmente o instante do clique/toque, reaproveitando a
+   mesma classe pro ícone de arraste (mãozinha) também. */
+.pp-cursor.pp-cursor-pulse .pp-cursor-icon {
+  animation: pp-cursor-pulse-kf 0.32s ease;
+}
+
+@keyframes pp-cursor-pulse-kf {
+  0% { transform: translate(-4px, -3px) scale(1); }
+  40% { transform: translate(-4px, -3px) scale(0.8); }
+  100% { transform: translate(-4px, -3px) scale(1); }
+}
+
+/* Abas da janela de Configurações (ver settings.js, openSettingsDialog) —
+   "Opções" (todos os campos de sempre) e "Apresentação e ajuda" (os três
+   itens que ficavam soltos no rodapé, agora reunidos numa aba própria) —
+   pedido do usuário: "como em um navegador". */
+.settings-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.settings-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: #999;
+  padding: 8px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.settings-tab-btn:hover {
+  color: #ddd;
+}
+
+.settings-tab-btn-active {
+  color: #4fc3f7;
+  border-bottom-color: #4fc3f7;
+}
+
+.settings-tab-pane {
+  display: block;
+}
+
+/* Aba "Sobre" (settings.js) — texto simples, mesma paleta escura do resto
+   do diálogo de Configurações. */
+.settings-sobre-title {
+  margin: 4px 0 2px;
+  font-size: 16px;
+  color: #eee;
+}
+
+.settings-sobre-versao {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #888;
+}
+
+.settings-sobre-paragrafo {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ccc;
+}
+
+/* Aviso no topo da aba "Apresentação e ajuda" (settings.js) — pedido do
+   usuário: como a barra lateral fica totalmente clicável durante a
+   apresentação (ver presenter.js), recomenda começar sem nenhum projeto em
+   andamento, em vez de travar os botões via código. */
+.settings-presenter-warning {
+  background: rgba(255, 193, 7, 0.12);
+  border: 1px solid rgba(255, 193, 7, 0.35);
+  border-radius: 4px;
+  padding: 10px 12px;
+  color: #ffd54f;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+/* Linha "Apresentação do projeto" nas Configurações (ver settings.js,
+   openSettingsDialog) — mesma ideia visual dos botões "Ver como a
+   simulação funciona"/"Ver log de alterações" logo abaixo, só que com um
+   seletor de modo (filme/interativo) ao lado do botão de início. */
+.settings-presenter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+
+.settings-presenter-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ccc;
+  font-size: 13px;
+}
+
+.settings-presenter-mode-select {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  color: #eee;
+  padding: 4px 6px;
+  font-size: 13px;
+}
+
+/* Mini-menu de LIGAÇÕES de um ramo do barramento (task #440 — pedido do
+   usuário: "um submenu simples, como se fosse um joguinho de videogame, para
+   fazer essa união entre os ramos"). Navegável por setas + Enter/Esc, além do
+   mouse — ver openBusBranchMappingMenu, bus-editor.js. */
+.bus-branch-map-menu {
+  position: fixed;
+  /* Mesma altura de verdade do cabeçalho usada por "#toolbar" (ver
+     "--app-header-h", acima) — este menu só abre com o cabeçalho do
+     barramento (agora possivelmente de duas linhas) já na tela. */
+  top: calc(var(--app-header-h, 30px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 280px;
+  max-height: 60vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: rgba(28, 28, 28, 0.97);
+  border: 1px solid rgba(255, 183, 77, 0.6);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  font-family: sans-serif;
+  font-size: 12px;
+  color: #ddd;
+  z-index: 3000;
+}
+
+.bus-branch-map-title {
+  font-weight: 600;
+  color: #ffb74d;
+  margin-bottom: 4px;
+}
+
+.bus-branch-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  outline: none;
+}
+
+.bus-branch-map-row:focus {
+  background: rgba(255, 183, 77, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 183, 77, 0.7);
+}

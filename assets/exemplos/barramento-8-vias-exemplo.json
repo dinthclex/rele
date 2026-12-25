@@ -1,0 +1,184 @@
+{
+  "version": 2,
+  "savedAt": "2026-08-08T12:00:00.000Z",
+  "camera": { "x": 250, "y": 260, "scale": 1 },
+  "gateVoltageSync": null,
+  "appSettings": null,
+  "components": [
+    {
+      "id": "component-1785400000000-term",
+      "name": "Terminal",
+      "width": 20,
+      "height": 20,
+      "boxes": [],
+      "lines": [],
+      "terminals": [{ "id": "t1", "x": 0, "y": 0 }],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    },
+    {
+      "id": "component-1785600000000-resistor",
+      "name": "Resistor",
+      "width": 60,
+      "height": 20,
+      "kind": "resistor",
+      "boxes": [],
+      "lines": [
+        { "id": "lead1", "x1": -30, "y1": 0, "x2": -15, "y2": 0, "color": "#e8a33d" },
+        { "id": "zz1", "x1": -15, "y1": 0, "x2": -10, "y2": -6, "color": "#e8a33d" },
+        { "id": "zz2", "x1": -10, "y1": -6, "x2": -5, "y2": 6, "color": "#e8a33d" },
+        { "id": "zz3", "x1": -5, "y1": 6, "x2": 0, "y2": -6, "color": "#e8a33d" },
+        { "id": "zz4", "x1": 0, "y1": -6, "x2": 5, "y2": 6, "color": "#e8a33d" },
+        { "id": "zz5", "x1": 5, "y1": 6, "x2": 10, "y2": -6, "color": "#e8a33d" },
+        { "id": "zz6", "x1": 10, "y1": -6, "x2": 15, "y2": 0, "color": "#e8a33d" },
+        { "id": "lead2", "x1": 15, "y1": 0, "x2": 30, "y2": 0, "color": "#e8a33d" }
+      ],
+      "terminals": [
+        { "id": "t1", "x": -30, "y": 0 },
+        { "id": "t2", "x": 30, "y": 0 }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "resistors": [{ "a": "t1", "b": "t2", "ohms": 10000 }]
+    },
+    {
+      "id": "component-1785500000001-led",
+      "name": "LED",
+      "width": 40,
+      "height": 70,
+      "kind": "led",
+      "workingVoltage": 2,
+      "resistors": [],
+      "diodes": [{ "a": "anode", "b": "cathode", "dropVoltage": 2 }],
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "terminals": [
+        { "id": "t1", "x": -9, "y": 28, "role": "anode" },
+        { "id": "t2", "x": 9, "y": 24, "role": "cathode" }
+      ],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\nvar bodyColor = on ? '#ff5252' : '#5a2020';\nctx.strokeStyle = '#aaa';\nctx.lineWidth = 1.5;\nctx.beginPath();\nctx.moveTo(-9, 28); ctx.lineTo(-9, 6);\nctx.moveTo(9, 24); ctx.lineTo(9, 10);\nctx.stroke();\nif (on) {\n  var pulse = 1 + 0.1 * Math.sin(Date.now() / 200);\n  var glowR = 24 * pulse;\n  var glow = ctx.createRadialGradient(0, -6, 2, 0, -6, glowR);\n  glow.addColorStop(0, 'rgba(255, 82, 82, 0.75)');\n  glow.addColorStop(1, 'rgba(255, 82, 82, 0)');\n  ctx.fillStyle = glow;\n  ctx.beginPath();\n  ctx.arc(0, -6, glowR, 0, Math.PI * 2);\n  ctx.fill();\n}\nctx.beginPath();\nctx.moveTo(-10, -6);\nctx.arc(0, -6, 10, Math.PI, Math.PI * 2, false);\nctx.lineTo(10, 10);\nctx.lineTo(-10, 10);\nctx.closePath();\nctx.fillStyle = bodyColor;\nctx.fill();\nctx.strokeStyle = '#fff';\nctx.lineWidth = 1;\nctx.stroke();\nvar pins = [[-9, 28], [9, 24]];\npins.forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\nctx.fillStyle = '#ccc';\nctx.font = 'bold 9px sans-serif';\nctx.textAlign = 'center';\nctx.fillText('+', -9, 40);\nctx.fillText('−', 9, 36);"
+    },
+    {
+      "id": "component-1785299999999-switch",
+      "name": "switch",
+      "width": 70,
+      "height": 40,
+      "kind": "switch",
+      "logicRules": [
+        { "when": [{ "state": "on", "op": "==", "value": true }], "connect": [["a", "b"]] },
+        { "when": [], "connect": [] }
+      ],
+      "boxes": [{ "x": -35, "y": -20, "width": 70, "height": 40 }],
+      "lines": [
+        {
+          "id": "l1", "x1": -25, "y1": 0, "x2": -25, "y2": 0, "color": "#8bc34a",
+          "keyframes": {
+            "on": { "0": { "x1": -25, "y1": 0, "x2": -25, "y2": 0 }, "5": { "x1": -25, "y1": 0, "x2": 25, "y2": 0 } },
+            "off": { "0": { "x1": -25, "y1": 0, "x2": 25, "y2": 0 }, "5": { "x1": -25, "y1": 0, "x2": -25, "y2": 0 } }
+          }
+        },
+        {
+          "id": "l2", "x1": -25, "y1": 0, "x2": 18, "y2": -16, "color": "#e05252",
+          "keyframes": {
+            "on": { "0": { "x1": -25, "y1": 0, "x2": 18, "y2": -16 }, "5": { "x1": -25, "y1": 0, "x2": -25, "y2": 0 } },
+            "off": { "0": { "x1": -25, "y1": 0, "x2": -25, "y2": 0 }, "5": { "x1": -25, "y1": 0, "x2": 18, "y2": -16 } }
+          }
+        }
+      ],
+      "animations": [
+        { "id": "on", "name": "Ligada", "startTime": 0, "endTime": 0.2, "frameCount": 6, "loop": false, "when": [{ "state": "on", "op": "==", "value": true }] },
+        { "id": "off", "name": "Desligada", "startTime": 0, "endTime": 0.2, "frameCount": 6, "loop": false, "when": [] }
+      ],
+      "terminals": [
+        { "id": "t1", "x": -35, "y": 0, "role": "a" },
+        { "id": "t2", "x": 35, "y": 0, "role": "b" }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    }
+  ],
+  "placed": [
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 40,  "instanceLabel": "Via 1 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 40,  "instanceLabel": "Via 1 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 80,  "instanceLabel": "Via 2 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 80,  "instanceLabel": "Via 2 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 120, "instanceLabel": "Via 3 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 120, "instanceLabel": "Via 3 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 160, "instanceLabel": "Via 4 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 160, "instanceLabel": "Via 4 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 200, "instanceLabel": "Via 5 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 200, "instanceLabel": "Via 5 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 240, "instanceLabel": "Via 6 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 240, "instanceLabel": "Via 6 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 280, "instanceLabel": "Via 7 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 280, "instanceLabel": "Via 7 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 20,  "y": 320, "instanceLabel": "Via 8 - esquerda", "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785400000000-term", "x": 580, "y": 320, "instanceLabel": "Via 8 - direita",  "rotationSteps": 0, "autoNumber": null, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+
+    { "componentId": "component-1785600000000-resistor", "x": 110, "y": -80,  "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785600000000-resistor", "x": 230, "y": -80,  "instanceLabel": null, "rotationSteps": 0, "autoNumber": 2, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785500000001-led",     "x": 350, "y": 380,  "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": null },
+    { "componentId": "component-1785299999999-switch",   "x": 475, "y": -80,  "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null, "lineOverride": null, "curveOverride": null, "rectOverride": null, "ellipseOverride": null, "resistorOhmsOverride": null, "diodeDropOverride": null, "relayOverride": null, "gateVoltageMode": null, "gateVoltageOverride": null, "logicState": { "on": false } }
+  ],
+  "nodes": [
+    { "x": 80,  "y": 180 },
+    { "x": 140, "y": 180 },
+    { "x": 200, "y": 180 },
+    { "x": 260, "y": 180 },
+    { "x": 320, "y": 180 },
+    { "x": 380, "y": 180 },
+    { "x": 440, "y": 180 },
+    { "x": 510, "y": 180 }
+  ],
+  "wires": [
+    { "from": { "index": 0,  "terminalId": "t1" }, "to": { "index": 1,  "terminalId": "t1" }, "path": [], "id": "fio1",  "label": "Via 1" },
+    { "from": { "index": 2,  "terminalId": "t1" }, "to": { "index": 3,  "terminalId": "t1" }, "path": [], "id": "fio2",  "label": "Via 2" },
+    { "from": { "index": 4,  "terminalId": "t1" }, "to": { "index": 5,  "terminalId": "t1" }, "path": [], "id": "fio3",  "label": "Via 3" },
+    { "from": { "index": 6,  "terminalId": "t1" }, "to": { "index": 7,  "terminalId": "t1" }, "path": [], "id": "fio4",  "label": "Via 4" },
+    { "from": { "index": 8,  "terminalId": "t1" }, "to": { "index": 9,  "terminalId": "t1" }, "path": [], "id": "fio5",  "label": "Via 5" },
+    { "from": { "index": 10, "terminalId": "t1" }, "to": { "index": 11, "terminalId": "t1" }, "path": [], "id": "fio6",  "label": "Via 6" },
+    { "from": { "index": 12, "terminalId": "t1" }, "to": { "index": 13, "terminalId": "t1" }, "path": [], "id": "fio7",  "label": "Via 7" },
+    { "from": { "index": 14, "terminalId": "t1" }, "to": { "index": 15, "terminalId": "t1" }, "path": [], "id": "fio8",  "label": "Via 8" },
+
+    { "from": { "nodeIndex": 0 }, "to": { "index": 0,  "terminalId": "t1" }, "path": [], "id": "fio9",  "label": null },
+    { "from": { "nodeIndex": 1 }, "to": { "index": 2,  "terminalId": "t1" }, "path": [], "id": "fio10", "label": null },
+    { "from": { "nodeIndex": 2 }, "to": { "index": 4,  "terminalId": "t1" }, "path": [], "id": "fio11", "label": null },
+    { "from": { "nodeIndex": 3 }, "to": { "index": 6,  "terminalId": "t1" }, "path": [], "id": "fio12", "label": null },
+    { "from": { "nodeIndex": 4 }, "to": { "index": 8,  "terminalId": "t1" }, "path": [], "id": "fio13", "label": null },
+    { "from": { "nodeIndex": 5 }, "to": { "index": 10, "terminalId": "t1" }, "path": [], "id": "fio14", "label": null },
+    { "from": { "nodeIndex": 6 }, "to": { "index": 12, "terminalId": "t1" }, "path": [], "id": "fio15", "label": null },
+    { "from": { "nodeIndex": 7 }, "to": { "index": 14, "terminalId": "t1" }, "path": [], "id": "fio16", "label": null },
+
+    { "from": { "index": 16, "terminalId": "t1" }, "to": { "nodeIndex": 0 }, "path": [], "id": "fio17", "label": null },
+    { "from": { "index": 16, "terminalId": "t2" }, "to": { "nodeIndex": 1 }, "path": [], "id": "fio18", "label": null },
+    { "from": { "index": 17, "terminalId": "t1" }, "to": { "nodeIndex": 2 }, "path": [], "id": "fio19", "label": null },
+    { "from": { "index": 17, "terminalId": "t2" }, "to": { "nodeIndex": 3 }, "path": [], "id": "fio20", "label": null },
+    { "from": { "index": 18, "terminalId": "t1" }, "to": { "nodeIndex": 4 }, "path": [{ "x": 341, "y": 300 }, { "x": 320, "y": 300 }], "id": "fio21", "label": null },
+    { "from": { "index": 18, "terminalId": "t2" }, "to": { "nodeIndex": 5 }, "path": [{ "x": 359, "y": 300 }, { "x": 380, "y": 300 }], "id": "fio22", "label": null },
+    { "from": { "index": 19, "terminalId": "t1" }, "to": { "nodeIndex": 6 }, "path": [], "id": "fio23", "label": null },
+    { "from": { "index": 19, "terminalId": "t2" }, "to": { "nodeIndex": 7 }, "path": [], "id": "fio24", "label": null }
+  ],
+  "composites": [],
+  "busBundles": [
+    {
+      "path": [{ "x": 20, "y": 180 }, { "x": 580, "y": 180 }],
+      "name": "Barramento (8 fios)",
+      "color": "#ffb74d",
+      "thickness": 6,
+      "memberWireIndices": [0, 1, 2, 3, 4, 5, 6, 7],
+      "busAnchorNodeIndex": -1,
+      "busTapNodeIndices": [0, 1, 2, 3, 4, 5, 6, 7],
+      "busTapWireIndices": [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+    }
+  ],
+  "selection": []
+}

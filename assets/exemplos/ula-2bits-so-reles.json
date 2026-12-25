@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "ula-reles",
+  "descricao": "ULA de 2 bits feita só com relés, com 8 operações escolhidas pelas chaves op2 op1 op0: 000 soma, 001 subtrai, 010 E, 011 OU, 100 XOR, 101 NÃO A, 110 desloca para a esquerda, 111 desloca para a direita.",
+  "parametros": { "bits": 2 }
+}

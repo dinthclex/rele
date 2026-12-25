@@ -1,0 +1,1711 @@
+{
+  "version": 2,
+  "savedAt": "2026-08-01T20:26:26.502Z",
+  "camera": {
+    "x": 294.62022107021994,
+    "y": -7173.715799254525,
+    "scale": 0.5990911186279388
+  },
+  "gateVoltageSync": {
+    "enabled": true,
+    "mode": "vcc",
+    "voltage": 5
+  },
+  "components": [
+    {
+      "id": "component-1785600000000-seta",
+      "name": "Seta",
+      "width": 100,
+      "height": 40,
+      "kind": "arrow-shape",
+      "boxes": [],
+      "ellipses": [],
+      "texts": [],
+      "lines": [
+        {
+          "id": "l1",
+          "x1": -40,
+          "y1": 0,
+          "x2": 40,
+          "y2": 0,
+          "strokeWidth": 2,
+          "arrowStyle": "arrow",
+          "arrowSize": 12,
+          "color": "#ffffff"
+        }
+      ],
+      "terminals": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "resistors": [],
+      "diodes": [],
+      "gates": [],
+      "drawScript": "const line = (definition.lines && definition.lines[0]) || { x1: -40, y1: 0, x2: 40, y2: 0, strokeWidth: 2, arrowStyle: 'arrow', arrowSize: 12, color: '#ffffff' };\nconst x1 = line.x1, y1 = line.y1, x2 = line.x2, y2 = line.y2;\nconst strokeWidth = line.strokeWidth || 2;\nconst color = line.color || '#ffffff';\nconst isArrow = line.arrowStyle === 'arrow';\nconst headSize = Math.max(4, line.arrowSize || 12);\n\nconst dx = x2 - x1;\nconst dy = y2 - y1;\nconst len = Math.hypot(dx, dy) || 1;\nconst ux = dx / len;\nconst uy = dy / len;\nconst angle = Math.atan2(dy, dx);\n\nctx.strokeStyle = color;\nctx.fillStyle = color;\nctx.lineWidth = strokeWidth;\nctx.lineCap = 'round';\n\nif (isArrow) {\n  // Encurta a reta até a base do triangulo da ponta, para nao \"vazar\" por dentro dela.\n  const baseX = x2 - ux * headSize;\n  const baseY = y2 - uy * headSize;\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(baseX, baseY);\n  ctx.stroke();\n\n  const halfWidth = headSize * 0.55;\n  ctx.save();\n  ctx.translate(x2, y2);\n  ctx.rotate(angle);\n  ctx.beginPath();\n  ctx.moveTo(0, 0);\n  ctx.lineTo(-headSize, halfWidth);\n  ctx.lineTo(-headSize, -halfWidth);\n  ctx.closePath();\n  ctx.fill();\n  ctx.restore();\n} else {\n  ctx.beginPath();\n  ctx.moveTo(x1, y1);\n  ctx.lineTo(x2, y2);\n  ctx.stroke();\n}\n"
+    },
+    {
+      "id": "component-1785500000000-texto",
+      "name": "Texto",
+      "width": 80,
+      "height": 24,
+      "kind": "text-label",
+      "boxes": [],
+      "lines": [],
+      "texts": [
+        {
+          "id": "t1",
+          "x": 0,
+          "y": 0,
+          "text": "Texto",
+          "fontSize": 16,
+          "color": "#ffffff",
+          "align": "center"
+        }
+      ],
+      "terminals": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    },
+    {
+      "id": "component-fonte-default",
+      "name": "Fonte",
+      "width": 60,
+      "height": 40,
+      "boxes": [
+        {
+          "x": -30,
+          "y": -20,
+          "width": 60,
+          "height": 40
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": 0,
+          "role": "+"
+        },
+        {
+          "id": "t2",
+          "x": 30,
+          "y": 0,
+          "role": "−"
+        }
+      ],
+      "contacts": [],
+      "sources": [
+        {
+          "x": 0,
+          "y": 0,
+          "voltage": 12,
+          "type": "dc"
+        }
+      ]
+    },
+    {
+      "id": "component-chave-default",
+      "name": "Chave liga/desliga",
+      "width": 70,
+      "height": 40,
+      "kind": "switch",
+      "logicRules": [
+        {
+          "when": [
+            {
+              "state": "on",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "connect": [
+            [
+              "t1",
+              "t2"
+            ]
+          ]
+        },
+        {
+          "when": [],
+          "connect": []
+        }
+      ],
+      "boxes": [
+        {
+          "x": -35,
+          "y": -20,
+          "width": 70,
+          "height": 40
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -35,
+          "y": 0,
+          "role": "a"
+        },
+        {
+          "id": "t2",
+          "x": 35,
+          "y": 0,
+          "role": "b"
+        }
+      ],
+      "contacts": [],
+      "sources": [],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\n\nctx.strokeStyle = '#fff5e0';\nctx.lineWidth = 1.5;\nctx.strokeRect(-35, -20, 70, 40);\n\n// haste da chave: horizontal (fechada/ligando) ou inclinada (aberta/desligada)\nctx.strokeStyle = on ? '#8bc34a' : '#e05252';\nctx.lineWidth = 2.5;\nctx.beginPath();\nctx.moveTo(-25, 0);\nif (on) {\n  ctx.lineTo(25, 0);\n} else {\n  ctx.lineTo(18, -16);\n}\nctx.stroke();\n\n// rotulo do estado\nctx.fillStyle = on ? '#8bc34a' : '#e05252';\nctx.font = '10px sans-serif';\nctx.textAlign = 'center';\nctx.textBaseline = 'top';\nctx.fillText(on ? 'LIGADA' : 'DESLIGADA', 0, 6);\n\n// terminais\n[[-35, 0], [35, 0]].forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n"
+    },
+    {
+      "id": "component-1785399999999-vcc",
+      "name": "Vcc",
+      "width": 40,
+      "height": 40,
+      "kind": "vcc",
+      "workingVoltage": 12,
+      "boxes": [],
+      "lines": [
+        {
+          "id": "stem",
+          "x1": 0,
+          "y1": 20,
+          "x2": 0,
+          "y2": 0
+        },
+        {
+          "id": "bar",
+          "x1": -12,
+          "y1": 0,
+          "x2": 12,
+          "y2": 0
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": 0,
+          "y": 20,
+          "role": "vcc"
+        }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    },
+    {
+      "id": "component-1785399999999-gnd",
+      "name": "GND",
+      "width": 40,
+      "height": 40,
+      "kind": "gnd",
+      "boxes": [],
+      "lines": [
+        {
+          "id": "stem",
+          "x1": 0,
+          "y1": -20,
+          "x2": 0,
+          "y2": 0
+        },
+        {
+          "id": "bar1",
+          "x1": -12,
+          "y1": 0,
+          "x2": 12,
+          "y2": 0
+        },
+        {
+          "id": "bar2",
+          "x1": -7,
+          "y1": 6,
+          "x2": 7,
+          "y2": 6
+        },
+        {
+          "id": "bar3",
+          "x1": -3,
+          "y1": 12,
+          "x2": 3,
+          "y2": 12
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": 0,
+          "y": -20,
+          "role": "gnd"
+        }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    },
+    {
+      "id": "component-1785299999997-lamp",
+      "name": "Lâmpada",
+      "width": 50,
+      "height": 90,
+      "kind": "lamp",
+      "workingVoltage": 12,
+      "resistors": [
+        {
+          "a": "a",
+          "b": "b",
+          "ohms": 60
+        }
+      ],
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -6,
+          "y": 32,
+          "role": "a"
+        },
+        {
+          "id": "t2",
+          "x": 6,
+          "y": 32,
+          "role": "b"
+        }
+      ],
+      "drawScript": "\n    // Lâmpada incandescente, desenhada à mão: rosca (base metálica),\n    // bulbo de vidro e filamento em zigue-zague — acesa ou apagada conforme\n    // opts.state.on (calculado pelo motor de simulação, ver kind \"lamp\" em\n    // tools.js). O brilho (gradiente radial atrás do bulbo) pulsa devagar\n    // usando o relógio real (Date.now()), sem precisar de nenhum quadro-\n    // chave nem animação declarada.\n    var on = !!(opts.state && opts.state.on);\n\n    // rosca (base metálica, entre as pernas e o bulbo)\n    ctx.strokeStyle = '#999';\n    ctx.fillStyle = '#555';\n    ctx.lineWidth = 1.2;\n    ctx.fillRect(-9, 14, 18, 16);\n    ctx.strokeRect(-9, 14, 18, 16);\n    for (var i = 0; i < 4; i++) {\n      var yy = 16 + i * 4;\n      ctx.beginPath();\n      ctx.moveTo(-9, yy);\n      ctx.lineTo(9, yy - 2);\n      ctx.stroke();\n    }\n\n    // brilho (só enquanto acesa) — pulsa sozinho com o tempo real\n    if (on) {\n      var pulse = 1 + 0.08 * Math.sin(Date.now() / 260);\n      var glowR = 30 * pulse;\n      var glow = ctx.createRadialGradient(0, -18, 2, 0, -18, glowR);\n      glow.addColorStop(0, 'rgba(255, 230, 130, 0.85)');\n      glow.addColorStop(1, 'rgba(255, 230, 130, 0)');\n      ctx.fillStyle = glow;\n      ctx.beginPath();\n      ctx.arc(0, -18, glowR, 0, Math.PI * 2);\n      ctx.fill();\n    }\n\n    // bulbo de vidro\n    ctx.beginPath();\n    ctx.arc(0, -18, 20, 0, Math.PI * 2);\n    ctx.fillStyle = on ? 'rgba(255, 245, 200, 0.14)' : 'rgba(255, 255, 255, 0.04)';\n    ctx.fill();\n    ctx.strokeStyle = '#bbb';\n    ctx.lineWidth = 1.5;\n    ctx.stroke();\n\n    // filamento (zigue-zague dentro do bulbo)\n    ctx.strokeStyle = on ? '#ffec8b' : '#888';\n    ctx.lineWidth = on ? 2 : 1.2;\n    ctx.beginPath();\n    ctx.moveTo(-7, -6);\n    ctx.lineTo(-7, -18);\n    ctx.lineTo(-2, -26);\n    ctx.lineTo(2, -12);\n    ctx.lineTo(7, -26);\n    ctx.lineTo(7, -6);\n    ctx.stroke();\n\n    // terminais\n    var pins = [[-6, 32], [6, 32]];\n    pins.forEach(function (p) {\n      ctx.beginPath();\n      ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = '#4caf50';\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n  "
+    },
+    {
+      "id": "component-1785500000001-led",
+      "name": "LED",
+      "width": 40,
+      "height": 70,
+      "kind": "led",
+      "workingVoltage": 2,
+      "resistors": [
+        {
+          "a": "anode",
+          "b": "cathode",
+          "ohms": 40
+        }
+      ],
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -9,
+          "y": 28,
+          "role": "anode"
+        },
+        {
+          "id": "t2",
+          "x": 9,
+          "y": 24,
+          "role": "cathode"
+        }
+      ],
+      "drawScript": "\n    // LED (diodo emissor de luz) — tem polaridade de verdade: só acende no\n    // sentido correto (anodo mais positivo que catodo, ver kind \"led\" em\n    // tools.js). Cúpula em \"D\" (lado reto do catodo), perna do catodo mais\n    // curta (convenção real de um LED de verdade), e um brilho pulsante\n    // (gradiente radial) quando aceso, usando o relógio real (Date.now()).\n    var on = !!(opts.state && opts.state.on);\n    var bodyColor = on ? '#ff5252' : '#5a2020';\n\n    // pernas (anodo mais longa que catodo, do mesmo jeito que um LED real)\n    ctx.strokeStyle = '#aaa';\n    ctx.lineWidth = 1.5;\n    ctx.beginPath();\n    ctx.moveTo(-9, 28); ctx.lineTo(-9, 6);\n    ctx.moveTo(9, 24); ctx.lineTo(9, 10);\n    ctx.stroke();\n\n    // brilho (só enquanto aceso) — pulsa sozinho com o tempo real\n    if (on) {\n      var pulse = 1 + 0.1 * Math.sin(Date.now() / 200);\n      var glowR = 24 * pulse;\n      var glow = ctx.createRadialGradient(0, -6, 2, 0, -6, glowR);\n      glow.addColorStop(0, 'rgba(255, 82, 82, 0.75)');\n      glow.addColorStop(1, 'rgba(255, 82, 82, 0)');\n      ctx.fillStyle = glow;\n      ctx.beginPath();\n      ctx.arc(0, -6, glowR, 0, Math.PI * 2);\n      ctx.fill();\n    }\n\n    // cúpula em \"D\": arco por cima, reto embaixo (lado do catodo)\n    ctx.beginPath();\n    ctx.moveTo(-10, -6);\n    ctx.arc(0, -6, 10, Math.PI, Math.PI * 2, false);\n    ctx.lineTo(10, 10);\n    ctx.lineTo(-10, 10);\n    ctx.closePath();\n    ctx.fillStyle = bodyColor;\n    ctx.fill();\n    ctx.strokeStyle = '#fff';\n    ctx.lineWidth = 1;\n    ctx.stroke();\n\n    // terminais\n    var pins = [[-9, 28], [9, 24]];\n    pins.forEach(function (p) {\n      ctx.beginPath();\n      ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = '#4caf50';\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n\n    // rótulos de polaridade, perto de cada perna\n    ctx.fillStyle = '#ccc';\n    ctx.font = 'bold 9px sans-serif';\n    ctx.textAlign = 'center';\n    ctx.fillText('+', -9, 40);\n    ctx.fillText('−', 9, 36);\n  "
+    },
+    {
+      "id": "component-1785700000010-rel2",
+      "name": "Relé2 (ícone)",
+      "width": 100,
+      "height": 124,
+      "kind": "relay",
+      "workingVoltage": 12,
+      "resistors": [
+        {
+          "a": "coilA",
+          "b": "coilB",
+          "ohms": 350
+        }
+      ],
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -35,
+          "y": -45,
+          "role": "nf"
+        },
+        {
+          "id": "t2",
+          "x": 35,
+          "y": -45,
+          "role": "na"
+        },
+        {
+          "id": "t3",
+          "x": -18,
+          "y": 45,
+          "role": "coilA"
+        },
+        {
+          "id": "t4",
+          "x": 0,
+          "y": 52,
+          "role": "common"
+        },
+        {
+          "id": "t5",
+          "x": 18,
+          "y": 45,
+          "role": "coilB"
+        }
+      ],
+      "drawScript": "\n    // Posições fixas (vão de cima, NF/NA, bem mais largo que o vão de\n    // baixo, dos dois contatos da bobina; comum um pouco abaixo deles).\n    var nf = { x: -35, y: -45 };\n    var na = { x: 35, y: -45 };\n    var coilA = { x: -18, y: 45 };\n    var coilB = { x: 18, y: 45 };\n    var common = { x: 0, y: 52 };\n\n    // bobina: 3 \"meios-círculos\" (elipses) emendados direto um no outro —\n    // cada um começa exatamente onde o anterior termina, sem trecho reto\n    // entre eles — ligada aos dois contatos dela por um fio curto. Cor um\n    // pouco destacada (bronze), em vez do cinza-escuro neutro de antes.\n    var baseY = 38;\n    var humpCount = 3;\n    var humpWidth = (coilB.x - coilA.x) / humpCount;\n    var humpRadius = humpWidth / 2;\n    ctx.strokeStyle = '#9c7a3c';\n    ctx.lineWidth = 2;\n    ctx.beginPath();\n    ctx.moveTo(coilA.x, coilA.y);\n    ctx.lineTo(coilA.x, baseY);\n    for (var i = 0; i < humpCount; i++) {\n      var centerX = coilA.x + humpWidth * (i + 0.5);\n      ctx.ellipse(centerX, baseY, humpRadius, humpRadius * 1.3, 0, Math.PI, Math.PI * 2, false);\n    }\n    ctx.lineTo(coilB.x, coilB.y);\n    ctx.stroke();\n\n    // haste (contato móvel): parte do CENTRO do comum, indo de baixo para\n    // cima — a referência de encosto é a lateral INTERNA dos terminais\n    // (lado direito do NF, lado esquerdo do NA, voltado para o centro), mas\n    // a haste é maior que essa referência: ela ULTRAPASSA esse ponto,\n    // continuando um pouco além na mesma direção (como se atravessasse o\n    // terminal de baixo para cima), em vez de parar bem em cima dele.\n    var contactRadius = 5;\n    var overshoot = 10;\n    var progress = (opts.state && opts.state.armProgress) || 0;\n    var refX = (nf.x + contactRadius) + ((na.x - contactRadius) - (nf.x + contactRadius)) * progress;\n    var refY = nf.y;\n    var dx = refX - common.x;\n    var dy = refY - common.y;\n    var dist = Math.sqrt(dx * dx + dy * dy) || 1;\n    var tipX = refX + (dx / dist) * overshoot;\n    var tipY = refY + (dy / dist) * overshoot;\n    ctx.strokeStyle = '#e53935';\n    ctx.lineWidth = 3;\n    ctx.lineCap = 'round';\n    ctx.beginPath();\n    ctx.moveTo(common.x, common.y);\n    ctx.lineTo(tipX, tipY);\n    ctx.stroke();\n\n    // terminais (bolinha preenchida + anel colorido, sem nenhum contorno\n    // claro/vazado extra) — desenhados por ÚLTIMO, por cima de tudo: o\n    // pino do comum fica visualmente \"em cima\" da haste, como no desenho.\n    var pins = [\n      { p: nf, color: '#4caf50' },\n      { p: na, color: '#4caf50' },\n      { p: coilA, color: '#4fc3f7' },\n      { p: coilB, color: '#4fc3f7' },\n      { p: common, color: '#4caf50' },\n    ];\n    pins.forEach(function (item) {\n      ctx.beginPath();\n      ctx.arc(item.p.x, item.p.y, 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = item.color;\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n  ",
+      "activationMs": 150
+    },
+    {
+      "id": "component-1785400000000-term",
+      "name": "Terminal",
+      "width": 20,
+      "height": 20,
+      "boxes": [],
+      "lines": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": []
+    },
+    {
+      "id": "component-1785800000000-diodo",
+      "name": "Diodo",
+      "width": 60,
+      "height": 20,
+      "kind": "diodo",
+      "boxes": [],
+      "lines": [
+        {
+          "id": "lead1",
+          "x1": -30,
+          "y1": 0,
+          "x2": -8,
+          "y2": 0,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "base",
+          "x1": -8,
+          "y1": -8,
+          "x2": -8,
+          "y2": 8,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "lado1",
+          "x1": -8,
+          "y1": -8,
+          "x2": 8,
+          "y2": 0,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "lado2",
+          "x1": -8,
+          "y1": 8,
+          "x2": 8,
+          "y2": 0,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "barra",
+          "x1": 8,
+          "y1": -8,
+          "x2": 8,
+          "y2": 8,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "lead2",
+          "x1": 8,
+          "y1": 0,
+          "x2": 30,
+          "y2": 0,
+          "color": "#e8a33d"
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": 0,
+          "role": "anodo"
+        },
+        {
+          "id": "t2",
+          "x": 30,
+          "y": 0,
+          "role": "catodo"
+        }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "resistors": [],
+      "diodes": [
+        {
+          "a": "t1",
+          "b": "t2",
+          "dropVoltage": 0.7
+        }
+      ]
+    },
+    {
+      "id": "component-1785600000000-resistor",
+      "name": "Resistor",
+      "width": 60,
+      "height": 20,
+      "kind": "resistor",
+      "boxes": [],
+      "lines": [
+        {
+          "id": "lead1",
+          "x1": -30,
+          "y1": 0,
+          "x2": -15,
+          "y2": 0,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz1",
+          "x1": -15,
+          "y1": 0,
+          "x2": -10,
+          "y2": -6,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz2",
+          "x1": -10,
+          "y1": -6,
+          "x2": -5,
+          "y2": 6,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz3",
+          "x1": -5,
+          "y1": 6,
+          "x2": 0,
+          "y2": -6,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz4",
+          "x1": 0,
+          "y1": -6,
+          "x2": 5,
+          "y2": 6,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz5",
+          "x1": 5,
+          "y1": 6,
+          "x2": 10,
+          "y2": -6,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "zz6",
+          "x1": 10,
+          "y1": -6,
+          "x2": 15,
+          "y2": 0,
+          "color": "#e8a33d"
+        },
+        {
+          "id": "lead2",
+          "x1": 15,
+          "y1": 0,
+          "x2": 30,
+          "y2": 0,
+          "color": "#e8a33d"
+        }
+      ],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": 0
+        },
+        {
+          "id": "t2",
+          "x": 30,
+          "y": 0
+        }
+      ],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "resistors": [
+        {
+          "a": "t1",
+          "b": "t2",
+          "ohms": 10000
+        }
+      ]
+    },
+    {
+      "id": "component-1785900000000-and",
+      "name": "Porta E",
+      "width": 70,
+      "height": 50,
+      "kind": "and",
+      "workingVoltage": 5,
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "resistors": [],
+      "diodes": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": -12,
+          "role": "in1"
+        },
+        {
+          "id": "t2",
+          "x": -30,
+          "y": 12,
+          "role": "in2"
+        },
+        {
+          "id": "t3",
+          "x": 30,
+          "y": 0,
+          "role": "out"
+        }
+      ],
+      "gates": [
+        {
+          "type": "and",
+          "inputs": [
+            "t1",
+            "t2"
+          ],
+          "output": "t3"
+        }
+      ],
+      "drawScript": "\n    // Corpo \"D\": lado esquerdo reto (x=-18), lados de cima/baixo retos até\n    // x=8, arredondado (arco de -90 a 90 graus) daí até x=23.\n    var left = -18;\n    var flatEnd = 8;\n    var halfHeight = 15;\n    var radius = 15;\n    ctx.strokeStyle = '#e8a33d';\n    ctx.lineWidth = 2;\n    ctx.beginPath();\n    ctx.moveTo(left, -halfHeight);\n    ctx.lineTo(flatEnd, -halfHeight);\n    ctx.arc(flatEnd, 0, radius, -Math.PI / 2, Math.PI / 2, false);\n    ctx.lineTo(left, halfHeight);\n    ctx.closePath();\n    ctx.stroke();\n\n    // fios \"de chumbo\": das duas entradas até o corpo, e do corpo até a saída\n    ctx.beginPath();\n    ctx.moveTo(-30, -12);\n    ctx.lineTo(left, -12);\n    ctx.moveTo(-30, 12);\n    ctx.lineTo(left, 12);\n    ctx.moveTo(flatEnd + radius, 0);\n    ctx.lineTo(30, 0);\n    ctx.stroke();\n\n    // terminais (bolinha preenchida + anel colorido — mesmo padrão visual\n    // dos outros componentes com drawScript próprio, ex.: Relé2).\n    var pins = [\n      { x: -30, y: -12 },\n      { x: -30, y: 12 },\n      { x: 30, y: 0 },\n    ];\n    pins.forEach(function (p) {\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = '#4caf50';\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n  "
+    },
+    {
+      "id": "component-1785900000001-or",
+      "name": "Porta OU",
+      "width": 70,
+      "height": 50,
+      "kind": "or",
+      "workingVoltage": 5,
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "resistors": [],
+      "diodes": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": -12,
+          "role": "in1"
+        },
+        {
+          "id": "t2",
+          "x": -30,
+          "y": 12,
+          "role": "in2"
+        },
+        {
+          "id": "t3",
+          "x": 30,
+          "y": 0,
+          "role": "out"
+        }
+      ],
+      "gates": [
+        {
+          "type": "or",
+          "inputs": [
+            "t1",
+            "t2"
+          ],
+          "output": "t3"
+        }
+      ],
+      "drawScript": "\n    // Corpo: trás côncava (curva \"para dentro\"), topo/base curvos que se\n    // encontram numa ponta na frente — aproximado com curvas quadráticas\n    // (sem precisar de bezier cúbica).\n    ctx.strokeStyle = '#e8a33d';\n    ctx.lineWidth = 2;\n    ctx.beginPath();\n    ctx.moveTo(-18, -15);\n    // trás côncava: da ponta de cima da trás até a de baixo, \"puxando\" o\n    // ponto de controle para a DIREITA (dentro do corpo), o que faz a curva\n    // encurvar para dentro (côncava), não para fora.\n    ctx.quadraticCurveTo(-10, 0, -18, 15);\n    // base: da trás até a ponta da frente\n    ctx.quadraticCurveTo(0, 15, 22, 0);\n    // topo: da ponta da frente de volta até a trás\n    ctx.quadraticCurveTo(0, -15, -18, -15);\n    ctx.stroke();\n\n    // fios \"de chumbo\": das duas entradas até o corpo, e do corpo até a saída\n    ctx.beginPath();\n    ctx.moveTo(-30, -12);\n    ctx.lineTo(-14, -12);\n    ctx.moveTo(-30, 12);\n    ctx.lineTo(-14, 12);\n    ctx.moveTo(22, 0);\n    ctx.lineTo(30, 0);\n    ctx.stroke();\n\n    // terminais (bolinha preenchida + anel colorido)\n    var pins = [\n      { x: -30, y: -12 },\n      { x: -30, y: 12 },\n      { x: 30, y: 0 },\n    ];\n    pins.forEach(function (p) {\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = '#4caf50';\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n  "
+    },
+    {
+      "id": "component-1785900000002-not",
+      "name": "Porta NÃO",
+      "width": 70,
+      "height": 40,
+      "kind": "not",
+      "workingVoltage": 5,
+      "boxes": [],
+      "lines": [],
+      "ellipses": [],
+      "texts": [],
+      "nodes": [],
+      "contacts": [],
+      "sources": [],
+      "timers": [],
+      "resistors": [],
+      "diodes": [],
+      "terminals": [
+        {
+          "id": "t1",
+          "x": -30,
+          "y": 0,
+          "role": "in"
+        },
+        {
+          "id": "t2",
+          "x": 30,
+          "y": 0,
+          "role": "out"
+        }
+      ],
+      "gates": [
+        {
+          "type": "not",
+          "inputs": [
+            "t1"
+          ],
+          "output": "t2"
+        }
+      ],
+      "drawScript": "\n    // Triângulo (do fio de entrada até a bolinha de inversão) + bolinha.\n    var triLeft = -18;\n    var triRight = 12;\n    var bubbleRadius = 3;\n    var bubbleX = triRight + bubbleRadius;\n    ctx.strokeStyle = '#e8a33d';\n    ctx.lineWidth = 2;\n    ctx.beginPath();\n    ctx.moveTo(triLeft, -14);\n    ctx.lineTo(triLeft, 14);\n    ctx.lineTo(triRight, 0);\n    ctx.closePath();\n    ctx.stroke();\n\n    ctx.beginPath();\n    ctx.arc(bubbleX, 0, bubbleRadius, 0, Math.PI * 2);\n    ctx.stroke();\n\n    // fios \"de chumbo\": da entrada até o triângulo, e da bolinha até a saída\n    ctx.beginPath();\n    ctx.moveTo(-30, 0);\n    ctx.lineTo(triLeft, 0);\n    ctx.moveTo(bubbleX + bubbleRadius, 0);\n    ctx.lineTo(30, 0);\n    ctx.stroke();\n\n    // terminais (bolinha preenchida + anel colorido)\n    var pins = [\n      { x: -30, y: 0 },\n      { x: 30, y: 0 },\n    ];\n    pins.forEach(function (p) {\n      ctx.beginPath();\n      ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);\n      ctx.fillStyle = '#1e1e1e';\n      ctx.fill();\n      ctx.strokeStyle = '#4caf50';\n      ctx.lineWidth = 2;\n      ctx.stroke();\n    });\n  "
+    }
+  ],
+  "placed": [
+    {
+      "componentId": "component-chave-default",
+      "x": -15,
+      "y": 12430,
+      "instanceLabel": "Gravar (sinal / clock)",
+      "rotationSteps": 0,
+      "autoNumber": 20,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-vcc",
+      "x": -100,
+      "y": 12380,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 118,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785700000010-rel2",
+      "x": 605,
+      "y": 12385,
+      "instanceLabel": "Trocador",
+      "rotationSteps": 0,
+      "autoNumber": 39,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 660,
+      "y": 12490,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 143,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785400000000-term",
+      "x": 1300,
+      "y": 12180,
+      "instanceLabel": "Saída",
+      "rotationSteps": 0,
+      "autoNumber": 75,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000001-led",
+      "x": 1261,
+      "y": 12118,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 16,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 1300,
+      "y": 12150,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 144,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785700000010-rel2",
+      "x": 935,
+      "y": 12795,
+      "instanceLabel": "Persistência",
+      "rotationSteps": 0,
+      "autoNumber": 21,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 960,
+      "y": 12880,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 111,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-vcc",
+      "x": 1030,
+      "y": 12660,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 107,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785700000010-rel2",
+      "x": 1165,
+      "y": 12725,
+      "instanceLabel": "NOT - Desativador (da Persistência)",
+      "rotationSteps": 0,
+      "autoNumber": 22,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 1200,
+      "y": 12820,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 112,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785400000000-term",
+      "x": 810,
+      "y": 12940,
+      "instanceLabel": "Reset Persistência (1)",
+      "rotationSteps": 0,
+      "autoNumber": 54,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785400000000-term",
+      "x": 810,
+      "y": 12710,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 70,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000001-led",
+      "x": 841,
+      "y": 12658,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 14,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 870,
+      "y": 12710,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 138,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-vcc",
+      "x": 580,
+      "y": 12480,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 120,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785700000010-rel2",
+      "x": 385,
+      "y": 12555,
+      "instanceLabel": "Chave",
+      "rotationSteps": 0,
+      "autoNumber": 40,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 450,
+      "y": 12650,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 145,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785700000010-rel2",
+      "x": 325,
+      "y": 12865,
+      "instanceLabel": "NOT - Ativador (da Persistência)",
+      "rotationSteps": 0,
+      "autoNumber": 41,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-gnd",
+      "x": 370,
+      "y": 12950,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 146,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785399999999-vcc",
+      "x": 290,
+      "y": 12750,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 122,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000000-texto",
+      "x": 370,
+      "y": 12760,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 51,
+      "textOverride": {
+        "text": "NOT 1",
+        "fontSize": 25,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "center"
+      },
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000000-texto",
+      "x": 10,
+      "y": 12360,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 51,
+      "textOverride": {
+        "text": "Gravar",
+        "fontSize": 40,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "center"
+      },
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785400000000-term",
+      "x": 150,
+      "y": 12430,
+      "instanceLabel": "Entrada",
+      "rotationSteps": 0,
+      "autoNumber": 76,
+      "textOverride": null,
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785600000000-seta",
+      "x": 201.77194281668454,
+      "y": 12605.28751711384,
+      "instanceLabel": "Seta 1",
+      "rotationSteps": 0,
+      "autoNumber": 1,
+      "textOverride": null,
+      "lineOverride": {
+        "arrowStyle": "line",
+        "color": "#ffffff",
+        "strokeWidth": 2,
+        "arrowSize": 12,
+        "x1": 0.8348694277230372,
+        "y1": -452.49922982590664,
+        "x2": -0.8348694277230372,
+        "y2": 452.49922982590664
+      },
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785600000000-seta",
+      "x": 716.7186519358889,
+      "y": 13058.474005042088,
+      "instanceLabel": "Seta 2",
+      "rotationSteps": 0,
+      "autoNumber": 2,
+      "textOverride": null,
+      "lineOverride": {
+        "arrowStyle": "line",
+        "color": "#ffffff",
+        "strokeWidth": 2,
+        "arrowSize": 12,
+        "x1": -513.9993227159616,
+        "y1": -0.8344144849288028,
+        "x2": 513.9993227159616,
+        "y2": 0.8344144849288028
+      },
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785600000000-seta",
+      "x": 1226.6577755531239,
+      "y": 12604.45291953018,
+      "instanceLabel": "Seta 3",
+      "rotationSteps": 0,
+      "autoNumber": 3,
+      "textOverride": null,
+      "lineOverride": {
+        "arrowStyle": "line",
+        "color": "#ffffff",
+        "strokeWidth": 2,
+        "arrowSize": 12,
+        "x1": 4.17413626595244,
+        "y1": 454.9808529888189,
+        "x2": -4.17413626595244,
+        "y2": -454.9808529888189
+      },
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785600000000-seta",
+      "x": 713.3802616012425,
+      "y": 12149.59723643461,
+      "instanceLabel": "Seta 4",
+      "rotationSteps": 0,
+      "autoNumber": 4,
+      "textOverride": null,
+      "lineOverride": {
+        "arrowStyle": "line",
+        "color": "#ffffff",
+        "strokeWidth": 2,
+        "arrowSize": 12,
+        "x1": 509,
+        "y1": -6.233452207660028e-14,
+        "x2": -509,
+        "y2": 6.233452207660028e-14
+      },
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000000-texto",
+      "x": 660,
+      "y": 12050,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 52,
+      "textOverride": {
+        "text": "Desativa o Vcc e o ativa logo em seguida. Mantém o Vcc, mesmo na borda de descida da chave \"Gravar\".",
+        "fontSize": 18,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "center"
+      },
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000000-texto",
+      "x": 630,
+      "y": 12080,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 52,
+      "textOverride": {
+        "text": "Agora é possível desativar o Vcc que sustenta os bits do registrador e reativá-lo logo em seguida.",
+        "fontSize": 18,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "center"
+      },
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    },
+    {
+      "componentId": "component-1785500000000-texto",
+      "x": 400,
+      "y": 12110,
+      "instanceLabel": null,
+      "rotationSteps": 0,
+      "autoNumber": 52,
+      "textOverride": {
+        "text": "E isso com um pulso na chave \"Gravar\".",
+        "fontSize": 18,
+        "color": "#ffffff",
+        "bold": false,
+        "italic": false,
+        "align": "center"
+      },
+      "lineOverride": null,
+      "resistorOhmsOverride": null,
+      "diodeDropOverride": null,
+      "gateVoltageMode": null,
+      "gateVoltageOverride": null
+    }
+  ],
+  "nodes": [
+    {
+      "x": 1250,
+      "y": 12180
+    },
+    {
+      "x": 940,
+      "y": 12800
+    },
+    {
+      "x": 340,
+      "y": 12430
+    },
+    {
+      "x": 420,
+      "y": 12430
+    },
+    {
+      "x": 250,
+      "y": 12430
+    },
+    {
+      "x": 580,
+      "y": 12710
+    }
+  ],
+  "wires": [
+    {
+      "from": {
+        "index": 0,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 1,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 2,
+        "terminalId": "t5"
+      },
+      "to": {
+        "index": 3,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 4,
+        "terminalId": "t1"
+      },
+      "to": {
+        "nodeIndex": 0
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 6,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 5,
+        "terminalId": "t2"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 5,
+        "terminalId": "t1"
+      },
+      "to": {
+        "nodeIndex": 0
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "nodeIndex": 1
+      },
+      "to": {
+        "index": 7,
+        "terminalId": "t4"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 7,
+        "terminalId": "t3"
+      },
+      "to": {
+        "nodeIndex": 1
+      },
+      "path": [
+        {
+          "x": 920,
+          "y": 12800
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 7,
+        "terminalId": "t5"
+      },
+      "to": {
+        "index": 8,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 10,
+        "terminalId": "t5"
+      },
+      "to": {
+        "index": 11,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 9,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 10,
+        "terminalId": "t1"
+      },
+      "path": [
+        {
+          "x": 1010,
+          "y": 12710
+        },
+        {
+          "x": 1070,
+          "y": 12710
+        },
+        {
+          "x": 1080,
+          "y": 12660
+        },
+        {
+          "x": 1120,
+          "y": 12660
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 10,
+        "terminalId": "t4"
+      },
+      "to": {
+        "index": 7,
+        "terminalId": "t2"
+      },
+      "path": [
+        {
+          "x": 1170,
+          "y": 12810
+        },
+        {
+          "x": 1100,
+          "y": 12820
+        },
+        {
+          "x": 1070,
+          "y": 12720
+        },
+        {
+          "x": 1000,
+          "y": 12720
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 10,
+        "terminalId": "t3"
+      },
+      "to": {
+        "index": 12,
+        "terminalId": "t1"
+      },
+      "path": [
+        {
+          "x": 1150,
+          "y": 12940
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 13,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 7,
+        "terminalId": "t3"
+      },
+      "path": [
+        {
+          "x": 830,
+          "y": 12710
+        },
+        {
+          "x": 900,
+          "y": 12840
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 14,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 13,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 14,
+        "terminalId": "t2"
+      },
+      "to": {
+        "index": 15,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 16,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 2,
+        "terminalId": "t4"
+      },
+      "path": [
+        {
+          "x": 610,
+          "y": 12530
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 17,
+        "terminalId": "t5"
+      },
+      "to": {
+        "index": 18,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "nodeIndex": 3
+      },
+      "to": {
+        "index": 2,
+        "terminalId": "t3"
+      },
+      "path": [
+        {
+          "x": 440,
+          "y": 12430
+        }
+      ]
+    },
+    {
+      "from": {
+        "nodeIndex": 3
+      },
+      "to": {
+        "index": 17,
+        "terminalId": "t2"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 17,
+        "terminalId": "t4"
+      },
+      "to": {
+        "nodeIndex": 2
+      },
+      "path": [
+        {
+          "x": 380,
+          "y": 12460
+        }
+      ]
+    },
+    {
+      "from": {
+        "nodeIndex": 0
+      },
+      "to": {
+        "index": 2,
+        "terminalId": "t1"
+      },
+      "path": [
+        {
+          "x": 570,
+          "y": 12180
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 19,
+        "terminalId": "t5"
+      },
+      "to": {
+        "index": 20,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 21,
+        "terminalId": "t1"
+      },
+      "to": {
+        "index": 19,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "nodeIndex": 2
+      },
+      "to": {
+        "nodeIndex": 4
+      },
+      "path": [
+        {
+          "x": 290,
+          "y": 12430
+        },
+        {
+          "x": 270,
+          "y": 12430
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 19,
+        "terminalId": "t3"
+      },
+      "to": {
+        "nodeIndex": 4
+      },
+      "path": [
+        {
+          "x": 250,
+          "y": 12910
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 17,
+        "terminalId": "t3"
+      },
+      "to": {
+        "nodeIndex": 5
+      },
+      "path": [
+        {
+          "x": 350,
+          "y": 12630
+        },
+        {
+          "x": 350,
+          "y": 12710
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 13,
+        "terminalId": "t1"
+      },
+      "to": {
+        "nodeIndex": 5
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "nodeIndex": 5
+      },
+      "to": {
+        "index": 19,
+        "terminalId": "t4"
+      },
+      "path": [
+        {
+          "x": 580,
+          "y": 12740
+        },
+        {
+          "x": 580,
+          "y": 12990
+        },
+        {
+          "x": 330,
+          "y": 12990
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 2,
+        "terminalId": "t2"
+      },
+      "to": {
+        "index": 12,
+        "terminalId": "t1"
+      },
+      "path": [
+        {
+          "x": 750,
+          "y": 12340
+        },
+        {
+          "x": 750,
+          "y": 12940
+        }
+      ]
+    },
+    {
+      "from": {
+        "index": 0,
+        "terminalId": "t2"
+      },
+      "to": {
+        "index": 24,
+        "terminalId": "t1"
+      },
+      "path": []
+    },
+    {
+      "from": {
+        "index": 24,
+        "terminalId": "t1"
+      },
+      "to": {
+        "nodeIndex": 4
+      },
+      "path": []
+    }
+  ],
+  "selection": []
+}

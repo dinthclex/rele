@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "banco-registradores",
+  "descricao": "72 registradores iguais ao do arquivo 'reg3.4 - completo' (22 relés cada) no mesmo barramento de 8 vias: 1584 relés.",
+  "parametros": { "colunas": 3, "linhas": 24, "bits": 8 }
+}

@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "banco-registradores",
+  "descricao": "8 registradores iguais ao do arquivo 'reg3.4 - completo' (Gravar, Ler, Reset), todos no mesmo barramento de 8 vias.",
+  "parametros": { "colunas": 1, "linhas": 8, "bits": 8 }
+}

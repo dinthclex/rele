@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "registradores-barramento",
+  "descricao": "64 registradores de 8 bits (3 relés por bit = 1536 relés, mais um LED por bit) no MESMO barramento de 8 vias, em 4 colunas de 16. Para guardar: escolha o valor nas chaves D7 a D0 e ligue e desligue 'Gravar' do registrador. Para copiar um para outro: desligue as chaves D, ligue 'Ler' do de origem e dê um pulso em 'Gravar' do de destino.",
+  "parametros": { "colunas": 4, "linhas": 16, "bits": 8 }
+}

@@ -1,0 +1,6 @@
+{
+  "formato": "rele-gerador",
+  "gerador": "ula-reles",
+  "descricao": "ULA de 16 bits só com relés, com nomes nas partes. Números A e B nas chaves hexadecimais; operação em op2 op1 op0: 000 soma, 001 subtrai, 010 E, 011 OU, 100 XOR, 101 NÃO A, 110 desloca para a esquerda, 111 desloca para a direita.",
+  "parametros": { "bits": 16 }
+}

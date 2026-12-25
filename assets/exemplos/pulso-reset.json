@@ -1,0 +1,141 @@
+{
+  "version": 2,
+  "savedAt": "2026-08-01T12:05:00.000Z",
+  "camera": { "x": 0, "y": 0, "scale": 0.9 },
+  "components": [
+    {
+      "id": "component-1785399999999-vcc",
+      "name": "Vcc",
+      "width": 40, "height": 40, "kind": "vcc", "workingVoltage": 12,
+      "boxes": [],
+      "lines": [
+        { "id": "stem", "x1": 0, "y1": 20, "x2": 0, "y2": 0 },
+        { "id": "bar", "x1": -12, "y1": 0, "x2": 12, "y2": 0 }
+      ],
+      "terminals": [{ "id": "t1", "x": 0, "y": 20, "role": "vcc" }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-vcc.js"
+    },
+    {
+      "id": "component-1785399999999-gnd",
+      "name": "GND",
+      "width": 40, "height": 40, "kind": "gnd",
+      "boxes": [],
+      "lines": [
+        { "id": "stem", "x1": 0, "y1": -20, "x2": 0, "y2": 0 },
+        { "id": "bar1", "x1": -12, "y1": 0, "x2": 12, "y2": 0 },
+        { "id": "bar2", "x1": -7, "y1": 6, "x2": 7, "y2": 6 },
+        { "id": "bar3", "x1": -3, "y1": 12, "x2": 3, "y2": 12 }
+      ],
+      "terminals": [{ "id": "t1", "x": 0, "y": -20, "role": "gnd" }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-gnd.js"
+    },
+    {
+      "id": "component-chave-default",
+      "name": "Chave liga/desliga",
+      "width": 70, "height": 40, "kind": "switch",
+      "logicRules": [
+        { "when": [{ "state": "on", "op": "==", "value": true }], "connect": [["t1", "t2"]] },
+        { "when": [], "connect": [] }
+      ],
+      "boxes": [{ "x": -35, "y": -20, "width": 70, "height": 40 }],
+      "terminals": [
+        { "id": "t1", "x": -35, "y": 0, "role": "a" },
+        { "id": "t2", "x": 35, "y": 0, "role": "b" }
+      ],
+      "contacts": [], "sources": [],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\nctx.strokeStyle = '#fff5e0';\nctx.lineWidth = 1.5;\nctx.strokeRect(-35, -20, 70, 40);\nctx.strokeStyle = on ? '#8bc34a' : '#e05252';\nctx.lineWidth = 2.5;\nctx.beginPath();\nctx.moveTo(-25, 0);\nif (on) { ctx.lineTo(25, 0); } else { ctx.lineTo(18, -16); }\nctx.stroke();\nctx.fillStyle = on ? '#8bc34a' : '#e05252';\nctx.font = '10px sans-serif';\nctx.textAlign = 'center';\nctx.textBaseline = 'top';\nctx.fillText(on ? 'LIGADA' : 'DESLIGADA', 0, 6);\n[[-35, 0], [35, 0]].forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n",
+      "__sourceFile": "component-toolbar-chave.js"
+    },
+    {
+      "id": "component-1785400000000-term",
+      "name": "Terminal",
+      "width": 20, "height": 20,
+      "boxes": [], "lines": [],
+      "terminals": [{ "id": "t1", "x": 0, "y": 0 }],
+      "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-term.js"
+    },
+    {
+      "id": "component-1785299999997-lamp",
+      "name": "Lâmpada",
+      "width": 50, "height": 90, "kind": "lamp", "workingVoltage": 12,
+      "resistors": [{ "a": "a", "b": "b", "ohms": 60 }],
+      "boxes": [], "lines": [], "ellipses": [], "texts": [], "nodes": [], "contacts": [], "sources": [], "timers": [],
+      "terminals": [
+        { "id": "t1", "x": -6, "y": 32, "role": "a" },
+        { "id": "t2", "x": 6, "y": 32, "role": "b" }
+      ],
+      "drawScript": "var on = !!(opts.state && opts.state.on);\nctx.strokeStyle = '#999';\nctx.fillStyle = '#555';\nctx.lineWidth = 1.2;\nctx.fillRect(-9, 14, 18, 16);\nctx.strokeRect(-9, 14, 18, 16);\nfor (var i = 0; i < 4; i++) {\n  var yy = 16 + i * 4;\n  ctx.beginPath();\n  ctx.moveTo(-9, yy);\n  ctx.lineTo(9, yy - 2);\n  ctx.stroke();\n}\nif (on) {\n  var pulse = 1 + 0.08 * Math.sin(Date.now() / 260);\n  var glowR = 30 * pulse;\n  var glow = ctx.createRadialGradient(0, -18, 2, 0, -18, glowR);\n  glow.addColorStop(0, 'rgba(255, 230, 130, 0.85)');\n  glow.addColorStop(1, 'rgba(255, 230, 130, 0)');\n  ctx.fillStyle = glow;\n  ctx.beginPath();\n  ctx.arc(0, -18, glowR, 0, Math.PI * 2);\n  ctx.fill();\n}\nctx.beginPath();\nctx.arc(0, -18, 20, 0, Math.PI * 2);\nctx.fillStyle = on ? 'rgba(255, 245, 200, 0.14)' : 'rgba(255, 255, 255, 0.04)';\nctx.fill();\nctx.strokeStyle = '#bbb';\nctx.lineWidth = 1.5;\nctx.stroke();\nctx.strokeStyle = on ? '#ffec8b' : '#888';\nctx.lineWidth = on ? 2 : 1.2;\nctx.beginPath();\nctx.moveTo(-7, -6);\nctx.lineTo(-7, -18);\nctx.lineTo(-2, -26);\nctx.lineTo(2, -12);\nctx.lineTo(7, -26);\nctx.lineTo(7, -6);\nctx.stroke();\n[[-6, 32], [6, 32]].forEach(function (p) {\n  ctx.beginPath();\n  ctx.arc(p[0], p[1], 4, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = '#4caf50';\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\n",
+      "__sourceFile": "component-toolbar-lamp.js"
+    },
+    {
+      "id": "component-1785600000010-relb",
+      "name": "Relé Biestável",
+      "width": 100, "height": 140,
+      "kind": "impulse-relay",
+      "workingVoltage": 12,
+      "activationMs": 150,
+      "resistors": [{ "a": "coilA", "b": "coilB", "ohms": 350 }],
+      "boxes": [{ "x": -50, "y": -70, "width": 100, "height": 140 }],
+      "terminals": [
+        { "id": "t1", "x": -40, "y": -70, "role": "common" },
+        { "id": "t2", "x": 0, "y": -70, "role": "nf" },
+        { "id": "t3", "x": 40, "y": -70, "role": "na" },
+        { "id": "t4", "x": -25, "y": 70, "role": "coilA" },
+        { "id": "t5", "x": 25, "y": 70, "role": "coilB" }
+      ],
+      "nodes": [], "contacts": [], "sources": [],
+      "drawScript": "ctx.strokeStyle = '#fff5e0';\nctx.lineWidth = 1.5;\nctx.strokeRect(-50, -70, 100, 140);\nvar common = { x: -40, y: -70 };\nvar nf = { x: 0, y: -70 };\nvar na = { x: 40, y: -70 };\nvar coilA = { x: -25, y: 70 };\nvar coilB = { x: 25, y: 70 };\nctx.strokeStyle = '#4fc3f7';\nctx.lineWidth = 1.5;\nctx.beginPath();\nctx.moveTo(coilA.x, coilA.y);\nctx.lineTo(coilA.x, 32);\nfor (var i = 0; i < 5; i++) {\n  ctx.lineTo(coilA.x + (i + 1) * 10, i % 2 === 0 ? 24 : 40);\n}\nctx.lineTo(coilB.x, coilB.y);\nctx.stroke();\nvar progress = (opts.state && opts.state.armProgress) || 0;\nvar latched = progress > 0.5;\nvar armY = -30;\nvar armX = nf.x + (na.x - nf.x) * progress;\nctx.strokeStyle = latched ? '#8bc34a' : '#ccc';\nctx.lineWidth = 2;\nctx.beginPath();\nctx.moveTo(common.x, common.y);\nctx.lineTo(common.x, armY);\nctx.lineTo(armX, armY);\nctx.lineTo(armX, nf.y + 4);\nctx.stroke();\nvar pins = [\n  { p: common, color: '#4caf50' },\n  { p: nf, color: '#4caf50' },\n  { p: na, color: '#4caf50' },\n  { p: coilA, color: '#4fc3f7' },\n  { p: coilB, color: '#4fc3f7' }\n];\npins.forEach(function (item) {\n  ctx.beginPath();\n  ctx.arc(item.p.x, item.p.y, 5, 0, Math.PI * 2);\n  ctx.fillStyle = '#1e1e1e';\n  ctx.fill();\n  ctx.strokeStyle = item.color;\n  ctx.lineWidth = 2;\n  ctx.stroke();\n});\nctx.fillStyle = '#888';\nctx.font = '9px sans-serif';\nctx.textAlign = 'center';\nctx.textBaseline = 'bottom';\nctx.fillText('C', common.x, common.y - 8);\nctx.fillText('NF', nf.x, nf.y - 8);\nctx.fillText('NA', na.x, na.y - 8);\nctx.fillStyle = latched ? '#8bc34a' : '#e05252';\nctx.font = '10px sans-serif';\nctx.textAlign = 'center';\nctx.textBaseline = 'top';\nctx.fillText(latched ? 'TRAVADO EM NA' : 'TRAVADO EM NF', 0, 90);\n",
+      "__sourceFile": "component-toolbar-relb.js"
+    },
+    {
+      "id": "component-1785500000000-texto",
+      "name": "Texto",
+      "width": 80, "height": 24, "kind": "text-label",
+      "boxes": [], "lines": [],
+      "texts": [{ "id": "t1", "x": 0, "y": 0, "text": "Texto", "fontSize": 16, "color": "#ffffff", "align": "center" }],
+      "terminals": [], "nodes": [], "contacts": [], "sources": [],
+      "__sourceFile": "component-toolbar-texto.js"
+    }
+  ],
+  "placed": [
+    { "componentId": "component-1785399999999-vcc", "x": 200, "y": 80, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785399999999-gnd", "x": 900, "y": 420, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-chave-default", "x": 380, "y": 80, "instanceLabel": "CLK (chave de teste)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785400000000-term", "x": 520, "y": 80, "instanceLabel": "CLK (entrada da caixa)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785600000010-relb", "x": 750, "y": 80, "instanceLabel": "P (Biestável)", "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785400000000-term", "x": 1000, "y": 80, "instanceLabel": "SAÍDA (saída da caixa)", "rotationSteps": 0, "autoNumber": 2, "textOverride": null },
+    { "componentId": "component-1785299999997-lamp", "x": 1000, "y": 280, "instanceLabel": null, "rotationSteps": 0, "autoNumber": 1, "textOverride": null },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": -110, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "pulso-reset.json - pulso automatico feito so com rele - a caixa tem 1 entrada (CLK) e 1 saida (SAIDA)", "fontSize": 18, "color": "#e8a33d", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 520, "y": 20, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "CLK", "fontSize": 14, "color": "#8bc34a", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 1000, "y": 20, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "SAÍDA", "fontSize": 14, "color": "#8bc34a", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": -55, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "NF e NA do rele biestavel estao ligados no MESMO no de saida - por isso a saida fica em Vcc (alto) o tempo todo", "fontSize": 12, "color": "#cccccc", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": -30, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "exceto durante a troca (break-before-make): nenhum dos dois contatos fechado por 150ms - a saida flutua e o resistor da lampada puxa pra baixo, dando o pulso", "fontSize": 12, "color": "#cccccc", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": 220, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "So troca (e so pulsa) na borda de SUBIDA de CLK - a bobina esta ligada direto no CLK", "fontSize": 11, "color": "#888888", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": 245, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "A borda de DESCIDA de CLK nao muda 'latched' (so a subida troca) - por isso a saida se mantem em alto mesmo quando CLK desce de novo", "fontSize": 11, "color": "#888888", "align": "center" } },
+    { "componentId": "component-1785500000000-texto", "x": 750, "y": 270, "instanceLabel": null, "rotationSteps": 0, "autoNumber": null,
+      "textOverride": { "text": "Uso como reset automatico em 1 unica etapa: um unico pulso em CLK tira o Vcc sustentado e o restabelece sozinho", "fontSize": 11, "color": "#888888", "align": "center" } }
+  ],
+  "nodes": [],
+  "wires": [
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 2, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 2, "terminalId": "t2" }, "to": { "index": 3, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 3, "terminalId": "t1" }, "to": { "index": 4, "terminalId": "t4" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t5" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 0, "terminalId": "t1" }, "to": { "index": 4, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t2" }, "to": { "index": 5, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 4, "terminalId": "t3" }, "to": { "index": 5, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 5, "terminalId": "t1" }, "to": { "index": 6, "terminalId": "t1" }, "path": [] },
+    { "from": { "index": 6, "terminalId": "t2" }, "to": { "index": 1, "terminalId": "t1" }, "path": [] }
+  ],
+  "selection": []
+}
